@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, Cpu, LayoutGrid } from "lucide-react";
+import { X, ExternalLink, Cpu } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MermaidDiagram } from "@/components/ui/MermaidDiagram";
@@ -13,14 +13,18 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
   // Prevent body scrolling when modal is open
   useEffect(() => {
+    const element = dialog.current;
     if (isOpen) {
+      element?.showModal();
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
     return () => {
+      element?.close();
       document.body.style.overflow = "";
     };
   }, [isOpen]);
@@ -30,7 +34,7 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
+        <dialog ref={dialog} aria-label={project.title} onCancel={onClose} className="spec">
           {/* Backdrop Overlay */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -55,7 +59,9 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="font-mono text-xs text-primary font-bold uppercase tracking-wider">Project Specification</span>
+                  <span className="font-mono text-xs text-primary font-bold uppercase tracking-wider">
+                    Project details
+                  </span>
                   <h3 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight leading-none mt-1">
                     {project.title}
                   </h3>
@@ -64,6 +70,7 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Close project"
                 onClick={onClose}
                 className="rounded-full w-9 h-9 border border-border/50 text-muted-foreground hover:text-white hover:bg-white/10 transition-colors shrink-0"
               >
@@ -77,7 +84,7 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
               <div className="grid md:grid-cols-3 gap-6 items-start">
                 <div className="md:col-span-2 space-y-4">
                   <h4 className="text-xs font-bold font-mono text-primary uppercase tracking-widest">
-                    // Description
+                    Overview
                   </h4>
                   <p className="text-base text-muted-foreground leading-relaxed font-light">
                     {project.description}
@@ -85,10 +92,10 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
                 </div>
                 <div className="space-y-4 bg-secondary/20 p-5 rounded-md border border-border">
                   <h4 className="text-xs font-bold font-mono text-accent uppercase tracking-widest">
-                    // Technologies
+                    Technologies
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {project.stack.map((tag) => (
+                    {Array.from(new Set(project.stack)).map((tag) => (
                       <Badge
                         key={tag}
                         className="font-mono bg-white/5 border border-white/10 text-white px-2.5 py-0.5 rounded-sm text-[10px] sm:text-xs uppercase tracking-widest font-bold"
@@ -107,14 +114,12 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
                 {/* Engineering Highlights */}
                 <div className="space-y-4">
                   <h4 className="text-xs font-bold font-mono text-primary uppercase tracking-widest border-b border-primary/20 pb-2 inline-block">
-                    01. Engineering Execution
+                    01. Engineering decisions
                   </h4>
                   <ul className="space-y-4 text-muted-foreground text-sm leading-relaxed">
                     {project.engineering.map((bullet, i) => (
                       <li key={i} className="flex items-start">
-                        <span className="text-primary font-mono mr-3 font-bold mt-0.5">
-                          [0{i + 1}]
-                        </span>
+                        <span className="text-primary font-mono mr-3 font-bold mt-0.5">[0{i + 1}]</span>
                         <span>{bullet}</span>
                       </li>
                     ))}
@@ -124,11 +129,11 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
                 {/* System Architecture */}
                 <div className="space-y-4 flex flex-col">
                   <h4 className="text-xs font-bold font-mono text-accent uppercase tracking-widest border-b border-accent/20 pb-2 inline-block self-start">
-                    02. System Architecture
+                    02. System architecture
                   </h4>
                   <div className="p-4 bg-black/40 rounded-md border border-border flex-grow flex items-center justify-center min-h-[250px] overflow-hidden relative">
                     <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
-                    <div className="relative w-full overflow-auto max-h-[350px]">
+                    <div className="relative w-full min-w-0">
                       <MermaidDiagram chart={project.mermaid} />
                     </div>
                   </div>
@@ -167,7 +172,7 @@ export function ProjectModal({ project, isOpen, onClose }: ProjectModalProps) {
               ))}
             </div>
           </motion.div>
-        </div>
+        </dialog>
       )}
     </AnimatePresence>
   );

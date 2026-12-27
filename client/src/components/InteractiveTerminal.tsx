@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { Terminal, Circle, CornerDownLeft } from "lucide-react";
+
+import { Terminal } from "lucide-react";
 import { skills, experience, education } from "../data/portfolio";
 import { engineeringProjects } from "../data/projects";
 
@@ -11,9 +11,8 @@ interface ConsoleLine {
 
 export function InteractiveTerminal() {
   const [history, setHistory] = useState<ConsoleLine[]>([
-    { type: "system", text: "tarunkumar_os [Version 1.0.4]" },
-    { type: "system", text: "(c) Tarun Kumar. All system protocols active." },
-    { type: "system", text: "Type 'help' to see list of available commands." },
+    { type: "system", text: "Tarun Kumar  /  Robotics & UAVs" },
+    { type: "system", text: "Choose a shortcut or type help to explore." },
   ]);
   const [inputVal, setInputVal] = useState("");
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
@@ -33,22 +32,22 @@ export function InteractiveTerminal() {
     }
   };
 
+  function run(command: string) {
+    if (!command) return;
+    setHistory((prev) => [...prev, { type: "input", text: "$ " + command }]);
+    setInputVal("");
+    setCommandHistory((prev) => [...prev, command]);
+    setHistoryIndex(-1);
+    processCommand(command);
+  }
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      const command = inputVal.trim();
-      if (!command) return;
-
-      const newHistory = [...history, { type: "input" as const, text: `tarun_k@robotics:~$ ${command}` }];
-      setHistory(newHistory);
-      setInputVal("");
-      setCommandHistory([...commandHistory, command]);
-      setHistoryIndex(-1);
-
-      processCommand(command, newHistory);
+      run(inputVal.trim());
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       if (commandHistory.length === 0) return;
-      
+
       const newIndex = historyIndex === -1 ? commandHistory.length - 1 : Math.max(0, historyIndex - 1);
       setHistoryIndex(newIndex);
       setInputVal(commandHistory[newIndex]);
@@ -67,7 +66,7 @@ export function InteractiveTerminal() {
     }
   };
 
-  const processCommand = (cmd: string, currentHistory: ConsoleLine[]) => {
+  const processCommand = (cmd: string) => {
     const parts = cmd.toLowerCase().split(" ");
     const mainCommand = parts[0];
     const args = parts.slice(1);
@@ -78,16 +77,18 @@ export function InteractiveTerminal() {
 
     switch (mainCommand) {
       case "help":
-        addOutput("Available commands:\n" +
-          "  about       - Brief summary about me\n" +
-          "  skills      - List core engineering expertise\n" +
-          "  projects    - Show summary of all projects\n" +
-          "  project <id> - Show specific project architecture & execution (e.g. 'project 1')\n" +
-          "  experience  - Show professional history\n" +
-          "  education   - Show academic history\n" +
-          "  resume      - View / open technical resume PDF\n" +
-          "  contact     - Display communication endpoints\n" +
-          "  clear       - Clear the terminal screen"
+        addOutput(
+          "Available commands:\n" +
+            "  about       - Brief summary about me\n" +
+            "  skills      - List core engineering expertise\n" +
+            "  projects    - Show summary of all projects\n" +
+            "  project <id> - Show specific project architecture & execution (e.g. 'project 1')\n" +
+            "  prs         - ROS 2 pull requests\n" +
+            "  experience  - Show professional history\n" +
+            "  education   - Show academic history\n" +
+            "  resume      - View / open technical resume PDF\n" +
+            "  contact     - Display communication endpoints\n" +
+            "  clear       - Clear the terminal screen",
         );
         break;
 
@@ -98,13 +99,18 @@ export function InteractiveTerminal() {
       case "about":
         addOutput(
           "Tarun Kumar — ROS2 Developer & Autonomous Robotics Engineer\n" +
-          "----------------------------------------------------------\n" +
-          "Currently in 4th year pursuing Robotics & Automation Engineering at Sahyadri College.\n" +
-          "I build autonomous systems with navigation capabilities, including SLAM and Nav2. " +
-          "I contributed a C++ fix to ros2_controllers and improved the Nav2 Costmap2D documentation."
+            "----------------------------------------------------------\n" +
+            "Currently in 4th year pursuing Robotics & Automation Engineering at Sahyadri College.\n" +
+            "I build autonomous systems with navigation capabilities, including SLAM and Nav2. " +
+            "I contributed a C++ fix to ros2_controllers and improved the Nav2 Costmap2D documentation.",
         );
         break;
 
+      case "prs":
+        addOutput(
+          "Merged · ros2_controllers #2908\nMerged · Nav2 docs #889\nProposed · ros2_control #3960\n\nSee Open source for the GitHub links.",
+        );
+        break;
       case "skills":
         let skillsOutput = "Technical Expertise Categories:\n";
         skills.forEach((group) => {
@@ -114,7 +120,8 @@ export function InteractiveTerminal() {
         break;
 
       case "projects":
-        let projOutput = "Engineering Projects List:\n" +
+        let projOutput =
+          "Engineering Projects List:\n" +
           "Use 'project <number>' to inspect details (e.g., 'project 1').\n" +
           "----------------------------------------------------------\n";
         engineeringProjects.forEach((proj, idx) => {
@@ -132,7 +139,10 @@ export function InteractiveTerminal() {
 
         const index = parseInt(idStr, 10) - 1;
         if (isNaN(index) || index < 0 || index >= engineeringProjects.length) {
-          addOutput(`Error: Project number '${idStr}' not found. Enter a number between 1 and ${engineeringProjects.length}.`, "error");
+          addOutput(
+            `Error: Project number '${idStr}' not found. Enter a number between 1 and ${engineeringProjects.length}.`,
+            "error",
+          );
           break;
         }
 
@@ -164,24 +174,19 @@ export function InteractiveTerminal() {
         break;
 
       case "resume":
-        addOutput(
-          "[SYSTEM] Fetching resume.pdf from secure storage...\n" +
-          "[SYSTEM] Opening PDF resource in a new communication channel."
-        );
-        setTimeout(() => {
-          window.open("/resume.pdf", "_blank");
-        }, 800);
+        addOutput("Opening résumé.pdf…");
+        window.open("/resume.pdf", "_blank", "noopener,noreferrer");
         break;
 
       case "contact":
         addOutput(
           "Communication Endpoints:\n" +
-          "----------------------------------------------------------\n" +
-          "  Email:      tarunkotian10@gmail.com\n" +
-          "  Phone:      +91 8618447140\n" +
-          "  GitHub:     github.com/sudoaptinstalltarun\n" +
-          "  LinkedIn:   linkedin.com/in/tarun-kumar-885542282/\n" +
-          "  Location:   Mangalore, India"
+            "----------------------------------------------------------\n" +
+            "  Email:      tarunkotian10@gmail.com\n" +
+            "  Phone:      +91 8618447140\n" +
+            "  GitHub:     github.com/sudoaptinstalltarun\n" +
+            "  LinkedIn:   linkedin.com/in/tarun-kumar-885542282/\n" +
+            "  Location:   Mangaluru, India",
         );
         break;
 
@@ -189,7 +194,10 @@ export function InteractiveTerminal() {
         if (args.length === 0) {
           addOutput("sudo: command missing. Try 'sudo apt update' or similar.", "error");
         } else if (args[0] === "rm" && args[1] === "-rf") {
-          addOutput("Nice try, hackers. Subverting /root deletion sequence. Self-destruct cancelled.", "error");
+          addOutput(
+            "Nice try, hackers. Subverting /root deletion sequence. Self-destruct cancelled.",
+            "error",
+          );
         } else if (args[0] === "apt" && args[1] === "install") {
           const pkg = args.slice(2).join(" ");
           if (pkg.includes("coffee") || pkg.includes("tea")) {
@@ -209,40 +217,42 @@ export function InteractiveTerminal() {
   };
 
   return (
-    <div 
+    <div
       className="glass border border-white/[0.05] w-full max-w-4xl mx-auto rounded-lg overflow-hidden flex flex-col font-mono text-xs relative shadow-2xl"
-      onClick={focusInput}
-      style={{ minHeight: "360px", maxHeight: "420px" }}
-    >
-      {/* Top window decorations */}
-      <div className="bg-[#080808] px-4 py-2.5 flex items-center justify-between border-b border-white/[0.04] select-none">
-        <div className="flex gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-full bg-white/[0.08] cursor-pointer hover:bg-red-500/60 transition-colors" />
-          <div className="w-2.5 h-2.5 rounded-full bg-white/[0.08] cursor-pointer hover:bg-yellow-500/60 transition-colors" />
-          <div className="w-2.5 h-2.5 rounded-full bg-white/[0.08] cursor-pointer hover:bg-green-500/60 transition-colors" />
-        </div>
-        <div className="text-muted-foreground/40 text-[9px] flex items-center gap-1.5 font-bold uppercase tracking-wider">
-          tarun_k@robotics-node:~
-        </div>
-        <div className="w-12" /> {/* spacer */}
-      </div>
 
+      style={{ height: "380px" }}
+    >
+      <div className="flex items-center gap-2 p-4 text-primary">
+        <Terminal size={18} /> Portfolio terminal
+      </div>
+      <div className="flex flex-wrap gap-2 px-4 pb-4">
+        {["help", "skills", "projects", "prs", "clear"].map((command) => (
+          <button
+            className="border border-white/20 hover:text-primary hover:border-primary py-2 px-2 rounded"
+            key={command}
+            onClick={() => run(command)}
+          >
+            {command}
+          </button>
+        ))}
+      </div>
       {/* Terminal logs content */}
-      <div 
+      <div
         ref={containerRef}
+        onClick={focusInput}
         className="flex-grow p-5 overflow-y-auto bg-black/40 backdrop-blur-md flex flex-col gap-1.5 select-text scrollbar-thin"
       >
         {history.map((line, i) => (
-          <div 
-            key={i} 
+          <div
+            key={i}
             className={`whitespace-pre-wrap leading-relaxed ${
-              line.type === "input" 
-                ? "text-white font-bold" 
-                : line.type === "error" 
-                ? "text-red-400 font-semibold" 
-                : line.type === "system" 
-                ? "text-primary/70" 
-                : "text-muted-foreground"
+              line.type === "input"
+                ? "text-white font-bold"
+                : line.type === "error"
+                  ? "text-red-400 font-semibold"
+                  : line.type === "system"
+                    ? "text-primary"
+                    : "text-muted-foreground"
             }`}
           >
             {line.text}
@@ -251,28 +261,30 @@ export function InteractiveTerminal() {
 
         {/* Input prompt */}
         <div className="flex items-center gap-1.5 mt-1 group">
-          <span className="text-primary font-bold shrink-0">tarun_k@robotics:~$</span>
-          <div className="flex-grow relative flex items-center">
+          <span className="text-primary font-bold shrink-0">$</span>
+          <div className="flex-grow min-w-0 relative flex items-center">
             <input
               ref={inputRef}
+              aria-label="Terminal command"
               type="text"
+              placeholder="Type a command"
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
               className="w-full bg-transparent border-none outline-none text-white focus:ring-0 p-0 font-mono caret-primary select-text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
               maxLength={80}
             />
-            {inputVal === "" && (
-              <motion.div 
-                className="absolute left-0 w-1.5 h-3 bg-primary"
-                animate={{ opacity: [1, 1, 0, 0] }}
-                transition={{ repeat: Infinity, duration: 0.8, times: [0, 0.5, 0.5, 1], ease: "linear" }}
-              />
-            )}
           </div>
-          <span className="text-muted-foreground/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[8px] uppercase font-bold shrink-0 pointer-events-none font-mono">
-            Press Enter <CornerDownLeft className="w-2.5 h-2.5" />
-          </span>
+          <button
+            aria-label="Run command"
+            className="border px-2 py-1 rounded text-primary"
+            onClick={() => run(inputVal.trim())}
+          >
+            ↵
+          </button>
         </div>
       </div>
     </div>

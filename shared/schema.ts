@@ -38,7 +38,16 @@ export const contactMessageSchema = z.object({
   createdAt: z.string().nullable(),
 });
 
-export const insertContactMessageSchema = contactMessageSchema.omit({ id: true, createdAt: true });
+export const insertContactMessageSchema = contactMessageSchema.omit({ id: true, createdAt: true }).extend({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Please enter a name.")
+    .max(120)
+    .regex(/^[^\r\n]+$/, "Please enter a single line."),
+  email: z.string().trim().email("Please enter a valid email.").max(254),
+  message: z.string().trim().min(1, "Please enter a message.").max(5000),
+});
 
 export type Project = z.infer<typeof projectSchema>;
 export type Skill = z.infer<typeof skillSchema>;

@@ -16,17 +16,17 @@ export const caseStudies: CaseStudy[] = [
     subtitle: "AeroTHON 2026 Autonomy & Flight Dynamics Stack",
     overview: "This case study details the mechanical and control loop design of a 1.8kg X-frame quadrotor UAS optimized for SAEINDIA's Design-Build-Fly contest. The engineering work focused on calculating physical constants from first principles and validating control responses under simulated wind shear.",
     equations: [
-      "Moment of Inertia (Pitch/Roll): I_xx = I_yy = \\sum (m_i \\cdot r_i^2) \\approx 0.01126\\text{ kg}\\cdot\\text{m}^2",
-      "Moment of Inertia (Yaw): I_zz \\approx 0.02104\\text{ kg}\\cdot\\text{m}^2",
-      "Thrust-to-Weight Ratio: TWR = \\frac{4 \\cdot T_{max}}{m \\cdot g} = \\frac{4 \\cdot 1.32\\text{ kg}}{1.8\\text{ kg}} \\approx 2.87\\text{ (Safe hover at 35% throttle)}"
+      "Pitch and roll inertia  ·  Iₓₓ = Iᵧᵧ = Σ mᵢrᵢ² ≈ 0.01126 kg·m²",
+      "Yaw inertia  ·  Izz ≈ 0.02104 kg·m²",
+      "Nominal thrust / weight  ·  (4 × 1.32 kgf) / 1.8 kgf ≈ 2.93"
     ],
     specsTable: [
       { label: "Drone All-Up Weight", value: "1.8", unit: "kg" },
       { label: "Propeller Dimension", value: "10x4.5", unit: "inch" },
-      { label: "Nominal Operating Thrust", value: "1.32", unit: "kg/motor" },
+      { label: "Nominal Operating Thrust", value: "1.32", unit: "kgf/motor" },
       { label: "Calculated Inertia Ixx", value: "0.01126", unit: "kg·m²" },
       { label: "Calculated Inertia Izz", value: "0.02104", unit: "kg·m²" },
-      { label: "Thrust-to-Weight Ratio", value: "2.87 : 1" },
+      { label: "Reported thrust-to-weight ratio", value: "2.87 : 1" },
       { label: "Battery Pack configuration", value: "4S LiPo (5200 mAh)" },
       { label: "Maximum Flight Endurance", value: "18.5", unit: "minutes" }
     ],
@@ -43,9 +43,9 @@ export const caseStudies: CaseStudy[] = [
     subtitle: "Spacecraft Autonomous Self-Healing Decision Support System",
     overview: "Built as part of India Space Academy's space exploration initiative, this project models an onboard anomaly detection and automated recovery system. Due to the 2-to-24 minute round-trip light time communications delay during deep space missions, the onboard AI must independently classify and mitigate critical state anomalies.",
     equations: [
-      "Anomaly Score (Isolation Forest): s(x, n) = 2^{-\\frac{E(h(x))}{c(n)}}",
-      "RUL Remaining Useful Life: RUL_t = \\text{Cycles}_{max} - \\text{Cycle}_t",
-      "LSTM Autoencoder Reconstruction Loss: L_{MAE} = \\frac{1}{d} \\sum_{i=1}^{d} |x_i - \\hat{x}_i|"
+      "Isolation Forest score  ·  s(x, n) = 2^(−E[h(x)] / c(n))",
+      "Remaining useful life  ·  RUL(t) = final cycle − cycle(t)",
+      "Reconstruction loss  ·  MAE = (1/d) Σ |xᵢ − x̂ᵢ|"
     ],
     specsTable: [
       { label: "NASA Turbofan Cycles Dataset", value: "C-MAPSS FD001" },
@@ -53,8 +53,8 @@ export const caseStudies: CaseStudy[] = [
       { label: "Decision Loop Frequency", value: "5", unit: "Hz" },
       { label: "Best-performing model", value: "Isolation Forest" },
       { label: "Remaining Useful Life MAE", value: "51.8", unit: "cycles" },
-      { label: "Subsystem Telemetry Fuses", value: "NASA CMAPSS, Solar Wind, Thermal" },
-      { label: "Target Processor Board", value: "ARM Cortex-A72 (Jetson/Pi)" }
+      { label: "Telemetry sources", value: "NASA CMAPSS, Solar Wind, Thermal" },
+      { label: "Target Processor Board", value: "ARM Cortex-A72" }
     ],
     performanceMetrics: [
       { modelName: "Isolation Forest", aucRoc: 0.976, far: "2.4%", notes: "Recommended. Very low resource footprint, runs in <3ms." },

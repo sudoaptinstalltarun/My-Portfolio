@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, Shuffle, Info } from "lucide-react";
+import { Play, Info } from "lucide-react";
 
 interface GridNode {
   row: number;
@@ -21,7 +21,9 @@ export function PathVisualizer() {
   const END_COL = 15;
 
   const [grid, setGrid] = useState<GridNode[][]>([]);
-  const [isDrawing, setIsDrawing] = useState(false);
+  const timer = useRef<number>();
+  const brush = useRef<boolean | null>(null);
+  const [cursor, setCursor] = useState(0);
   const [isSolving, setIsSolving] = useState(false);
   const [pathFound, setPathFound] = useState<boolean | null>(null);
   const [nodesVisitedCount, setNodesVisitedCount] = useState(0);
@@ -35,7 +37,7 @@ export function PathVisualizer() {
       for (let c = 0; c < COLS; c++) {
         const isStart = r === START_ROW && c === START_COL;
         const isEnd = r === END_ROW && c === END_COL;
-        
+
         // Keep existing walls if clearWalls is false
         let isWall = false;
         if (!clearWalls && grid[r] && grid[r][c]) {
@@ -62,35 +64,50 @@ export function PathVisualizer() {
 
   useEffect(() => {
     initializeGrid(true);
+    return () => window.clearTimeout(timer.current);
   }, []);
 
-  // Handle cell clicks/drags to toggle walls
-  const handleMouseDown = (row: number, col: number) => {
-    if (isSolving) return;
-    if ((row === START_ROW && col === START_COL) || (row === END_ROW && col === END_COL)) return;
-    
-    setIsDrawing(true);
-    toggleWall(row, col);
-  };
+  function paint(cell: GridNode, wall: boolean) {
+    if (isSolving || cell.isStart || cell.isEnd || cell.isWall === wall) return;
+    setGrid((prev) =>
+      prev.map((row) =>
+        row.map((node) => ({
+          ...node,
+          isVisited: false,
+          isPath: false,
+          isWall: node.row === cell.row && node.col === cell.col ? wall : node.isWall,
+        })),
+      ),
+    );
+    setPathFound(null);
+    setPathLength(0);
+    setNodesVisitedCount(0);
+  }
 
-  const handleMouseEnter = (row: number, col: number) => {
-    if (!isDrawing || isSolving) return;
-    if ((row === START_ROW && col === START_COL) || (row === END_ROW && col === END_COL)) return;
+  function draw(e: React.PointerEvent<HTMLDivElement>) {
+    if (brush.current === null || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const row = Math.floor(((e.clientY - box.top) * ROWS) / box.height);
+    const col = Math.floor(((e.clientX - box.left) * COLS) / box.width);
+    if (grid[row]?.[col]) paint(grid[row][col], brush.current);
+  }
 
-    toggleWall(row, col);
-  };
-
-  const handleMouseUp = () => {
-    setIsDrawing(false);
-  };
-
-  const toggleWall = (row: number, col: number) => {
-    setGrid((prevGrid) => {
-      const newGrid = prevGrid.map((r) => r.map((node) => ({ ...node })));
-      newGrid[row][col].isWall = !newGrid[row][col].isWall;
-      return newGrid;
-    });
-  };
+  function move(e: React.KeyboardEvent<HTMLButtonElement>, row: number, col: number) {
+    const directions: Record<string, number[]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const delta = directions[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const next = grid[row + delta[0]]?.[col + delta[1]];
+    if (!next) return;
+    const index = next.row * COLS + next.col;
+    setCursor(index);
+    (e.currentTarget.parentElement?.children[index] as HTMLButtonElement)?.focus();
+  }
 
   // Generate a random layout of obstacles
   const generateRandomMaze = () => {
@@ -122,7 +139,7 @@ export function PathVisualizer() {
   };
 
   // Visual A* Solver Loop
-  const runAStar = async () => {
+  const runAStar = () => {
     if (isSolving) return;
     setIsSolving(true);
     setPathFound(null);
@@ -134,14 +151,13 @@ export function PathVisualizer() {
     const currentGrid = grid.map((r) => r.map((node) => ({ ...node, isVisited: false, isPath: false })));
 
     const startNode = currentGrid[START_ROW][START_COL];
-    const endNode = currentGrid[END_ROW][END_COL];
 
     // Priority lists
     const openSet: GridNode[] = [startNode];
-    
+
     // Track parenting for path reconstruction
     const cameFrom = new Map<string, string>(); // 'row,col' -> 'parentRow,parentCol'
-    
+
     // G values (real distance from start)
     const gScore = new Map<string, number>();
     gScore.set(`${START_ROW},${START_COL}`, 0);
@@ -153,7 +169,7 @@ export function PathVisualizer() {
 
     // Array to record animation sequence
     const visitedInOrder: GridNode[] = [];
-    let pathNodes: GridNode[] = [];
+    const pathNodes: GridNode[] = [];
     let success = false;
 
     while (openSet.length > 0) {
@@ -165,7 +181,7 @@ export function PathVisualizer() {
       });
 
       const current = openSet.shift()!;
-      
+
       // If we reached the target, reconstruct path
       if (current.row === END_ROW && current.col === END_COL) {
         success = true;
@@ -189,9 +205,9 @@ export function PathVisualizer() {
       // Check all 4 orthogonal directions
       const directions = [
         [-1, 0], // North
-        [1, 0],  // South
+        [1, 0], // South
         [0, -1], // West
-        [0, 1],  // East
+        [0, 1], // East
       ];
 
       for (const [dr, dc] of directions) {
@@ -200,7 +216,7 @@ export function PathVisualizer() {
 
         // Verify boundaries
         if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-        
+
         const neighbor = currentGrid[nr][nc];
         if (neighbor.isWall) continue; // obstacle bypass
 
@@ -224,8 +240,27 @@ export function PathVisualizer() {
   };
 
   const animateSearch = (visited: GridNode[], path: GridNode[], success: boolean) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const index = (node: GridNode) => node.row * COLS + node.col;
+      const marked = new Set(visited.map(index));
+      const route = new Set(path.map(index));
+      setGrid((prev) =>
+        prev.map((row) =>
+          row.map((node) => ({
+            ...node,
+            isVisited: marked.has(index(node)),
+            isPath: route.has(index(node)),
+          })),
+        ),
+      );
+      setNodesVisitedCount(visited.length);
+      setPathLength(success ? path.length + 1 : 0);
+      setPathFound(success);
+      setIsSolving(false);
+      return;
+    }
     let visitedIdx = 0;
-    
+
     const animateVisitedStep = () => {
       if (visitedIdx < visited.length) {
         const node = visited[visitedIdx];
@@ -236,11 +271,10 @@ export function PathVisualizer() {
         });
         setNodesVisitedCount(visitedIdx + 1);
         visitedIdx++;
-        setTimeout(animateVisitedStep, 25);
+        timer.current = window.setTimeout(animateVisitedStep, 25);
       } else {
         // visited animations complete, draw final path
         if (success) {
-          setPathFound(true);
           animatePath(path);
         } else {
           setPathFound(false);
@@ -265,8 +299,10 @@ export function PathVisualizer() {
         });
         setPathLength(pathIdx + 1);
         pathIdx++;
-        setTimeout(animatePathStep, 45);
+        timer.current = window.setTimeout(animatePathStep, 45);
       } else {
+        setPathLength(path.length + 1);
+        setPathFound(true);
         setIsSolving(false);
       }
     };
@@ -275,25 +311,44 @@ export function PathVisualizer() {
   };
 
   return (
-    <div className="glass border border-white/[0.05] w-full max-w-4xl mx-auto rounded-lg overflow-hidden flex flex-col md:flex-row font-mono text-xs select-none shadow-2xl">
+    <div className="glass border border-white/[0.05] w-full max-w-4xl mx-auto rounded-lg overflow-hidden flex flex-col lg:flex-row font-mono text-xs select-none shadow-2xl">
       {/* Path Finding Grid */}
       <div className="flex-grow p-5 bg-black/40 flex flex-col justify-between gap-4">
-        <span className="text-[9px] font-bold text-primary uppercase tracking-widest">// Local Costmap Grid (Start: green, Target: red)</span>
-        
+        <span className="text-[11px] font-bold text-primary uppercase tracking-widest">
+          Grid map · S = start · G = goal
+        </span>
+
         {/* Draw Area */}
-        <div 
-          className="grid gap-[1px] bg-white/[0.02] p-[1px] rounded border border-white/[0.05] overflow-hidden select-none w-full"
+        <div
+          className="maze grid touch-none gap-[1px] bg-white/[0.02] p-[1px] rounded border border-white/[0.05] overflow-hidden select-none w-full"
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
-          onMouseLeave={handleMouseUp}
+          role="group"
+          aria-label="Obstacle map. Move with arrow keys. Press space to toggle a wall."
+          onPointerDown={(e) => {
+            if (isSolving) return;
+            const tile = (e.target as HTMLElement).closest("button");
+            if (!tile) return;
+            const index = Number(tile.dataset.index);
+            const cell = grid[Math.floor(index / COLS)][index % COLS];
+            setCursor(index);
+            if (cell.isStart || cell.isEnd) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            brush.current = !cell.isWall;
+            paint(cell, brush.current);
+          }}
+          onPointerMove={draw}
+          onLostPointerCapture={() => {
+            brush.current = null;
+          }}
         >
           {grid.map((row, rIdx) =>
             row.map((node, cIdx) => {
               let bgClass = "bg-[#060606]";
-              let animateClass = "";
+              const index = rIdx * COLS + cIdx;
 
               if (node.isStart) bgClass = "bg-green-500";
-              else if (node.isEnd) bgClass = "bg-red-500 animate-pulse";
-              else if (node.isWall) bgClass = "bg-white/10";
+              else if (node.isEnd) bgClass = "bg-red-400";
+              else if (node.isWall) bgClass = "bg-white/50";
               else if (node.isPath) {
                 bgClass = "bg-primary";
               } else if (node.isVisited) {
@@ -301,22 +356,32 @@ export function PathVisualizer() {
               }
 
               return (
-                <div
-                  key={`${rIdx}-${cIdx}`}
-                  className={`aspect-square w-full border-[0.5px] border-white/[0.02] transition-all duration-300 cursor-pointer ${bgClass} ${animateClass}`}
-                  onMouseDown={() => handleMouseDown(rIdx, cIdx)}
-                  onMouseEnter={() => handleMouseEnter(rIdx, cIdx)}
-                  onMouseUp={handleMouseUp}
-                />
+                <button
+                  key={index}
+                  data-index={index}
+                  tabIndex={cursor === index ? 0 : -1}
+                  aria-label={`Row ${rIdx + 1}, column ${cIdx + 1}, ${node.isStart ? "start" : node.isEnd ? "goal" : node.isWall ? "wall" : "clear"}`}
+                  onKeyDown={(e) => move(e, rIdx, cIdx)}
+                  onClick={(e) => {
+                    if (e.detail === 0) paint(node, !node.isWall);
+                  }}
+                  className={`aspect-square w-full transition-colors cursor-pointer ${bgClass}`}
+                >
+                  {node.isStart ? "S" : node.isEnd ? "G" : ""}
+                </button>
               );
-            })
+            }),
           )}
         </div>
 
         {/* Telemetry info */}
-        <div className="flex justify-between text-[9px] text-muted-foreground pt-3 px-1 border-t border-white/[0.05]">
-          <span>VISITED_NODES: <span className="text-white font-bold">{nodesVisitedCount}</span></span>
-          <span>PATH_LENGTH: <span className="text-white font-bold">{pathLength} units</span></span>
+        <div className="flex flex-wrap gap-2 justify-between text-[11px] text-muted-foreground pt-3 px-1 border-t border-white/[0.05]">
+          <span>
+            EXPLORED: <span className="text-white font-bold">{nodesVisitedCount}</span>
+          </span>
+          <span>
+            PATH: <span className="text-white font-bold">{pathLength} steps</span>
+          </span>
           <span>
             STATUS:{" "}
             {pathFound === true ? (
@@ -333,37 +398,34 @@ export function PathVisualizer() {
       </div>
 
       {/* Control Panel (Right) */}
-      <div className="w-full md:w-80 p-6 border-t md:border-t-0 md:border-l border-white/[0.05] bg-black/20 flex flex-col justify-between gap-6">
+      <div className="w-full lg:w-80 p-6 border-t lg:border-t-0 lg:border-l border-white/[0.05] bg-black/20 flex flex-col justify-between gap-6">
         <div className="space-y-6">
           <div>
-            <h4 className="text-xs font-bold text-white mb-1 uppercase tracking-wider">// Nav2 Costmap Visualizer</h4>
-            <p className="text-[9px] text-muted-foreground leading-relaxed">
-              Click and drag on the grid to construct obstacles. Watch the A* global path planner calculate the path dynamically.
+            <h4 className="text-xs font-bold text-white mb-1 uppercase tracking-wider">A* path planner</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Draw walls on the grid or generate a maze. Start the solver to find the shortest route from S to
+              G. Use the arrow keys and space to edit with a keyboard.
             </p>
           </div>
 
           <div className="p-4 bg-white/[0.01] border border-white/[0.05] rounded flex items-start gap-3">
             <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-            <p className="text-[9px] text-muted-foreground leading-relaxed">
-              This node solves $f(n) = g(n) + h(n)$ calculations, mirroring pathfinders used in warehouse robots to avoid dynamic barriers.
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              A* ranks each cell by the steps taken so far plus the estimated distance to the goal. The robot
+              can move one cell up, down, left or right.
             </p>
           </div>
         </div>
 
         {/* Solver controls */}
         <div className="flex flex-col gap-2 pt-4 border-t border-white/[0.05]">
-          <Button
-            variant="outline"
-            className="w-full border-white/[0.05] bg-white/[0.02] text-white hover:bg-white/5 font-mono text-[10px] tracking-wider uppercase h-10 rounded shadow-none"
-            onClick={runAStar}
-            disabled={isSolving}
-          >
+          <Button variant="outline" className="lab-action w-full" onClick={runAStar} disabled={isSolving}>
             <Play className="w-4 h-4 mr-2" /> Start A* Solver
           </Button>
           <div className="grid grid-cols-2 gap-1.5 select-none">
             <Button
               variant="ghost"
-              className="text-muted-foreground hover:text-white font-mono text-[9px] tracking-wider uppercase h-9 rounded shadow-none px-1"
+              className="text-muted-foreground hover:text-white font-mono text-[11px] tracking-wider uppercase h-9 rounded shadow-none px-1"
               onClick={generateRandomMaze}
               disabled={isSolving}
             >
@@ -371,7 +433,7 @@ export function PathVisualizer() {
             </Button>
             <Button
               variant="ghost"
-              className="text-muted-foreground hover:text-white font-mono text-[9px] tracking-wider uppercase h-9 rounded shadow-none px-1"
+              className="text-muted-foreground hover:text-white font-mono text-[11px] tracking-wider uppercase h-9 rounded shadow-none px-1"
               onClick={() => initializeGrid(true)}
               disabled={isSolving}
             >

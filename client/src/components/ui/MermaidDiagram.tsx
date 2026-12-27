@@ -1,41 +1,51 @@
-import React, { useEffect, useRef } from 'react';
-import mermaid from 'mermaid';
+import { useEffect, useRef, useState } from "react";
+import { ZoomIn, ZoomOut } from "lucide-react";
 
-interface MermaidDiagramProps {
-  chart: string;
-}
-
-export function MermaidDiagram({ chart }: MermaidDiagramProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
+export function MermaidDiagram({ chart }: { chart: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
   useEffect(() => {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'dark',
-      securityLevel: 'loose',
-      fontFamily: 'Fira Code, Courier, monospace',
-    });
-
+    let cancelled = false;
     const renderChart = async () => {
-      if (containerRef.current) {
-        try {
-          const { svg } = await mermaid.render(`mermaid-chart-${Math.random().toString(36).substr(2, 9)}`, chart);
-          if (containerRef.current) {
-            containerRef.current.innerHTML = svg;
-          }
-        } catch (error) {
-          console.error("Mermaid parsing error:", error);
-        }
+      try {
+        const { default: mermaid } = await import("mermaid");
+        if (cancelled) return;
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: "dark",
+          securityLevel: "strict",
+          suppressErrorRendering: true,
+          fontFamily: "Arial, sans-serif",
+        });
+        const { svg } = await mermaid.render("chart-" + crypto.randomUUID(), chart);
+        if (!cancelled && container.current) container.current.innerHTML = svg;
+      } catch {
+        if (!cancelled && container.current) container.current.textContent = "Diagram unavailable.";
       }
     };
-
     renderChart();
+    return () => {
+      cancelled = true;
+    };
   }, [chart]);
 
   return (
-    <div 
-      ref={containerRef} 
-      className="mermaid flex justify-center w-full overflow-x-auto my-8 bg-black/40 p-6 rounded-xl border border-border/60" 
-    />
+    <div className="w-full min-w-0 relative">
+      <div className="flex gap-3 mb-4 items-center text-sm">
+        <button aria-label="Zoom out" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}>
+          <ZoomOut size={18} />
+        </button>
+        <button onClick={() => setZoom(1)}>Fit</button>
+        <button aria-label="Zoom in" disabled={zoom >= 4} onClick={() => setZoom(zoom + 0.5)}>
+          <ZoomIn size={18} />
+        </button>
+        <span className="ml-auto text-muted-foreground font-mono">{zoom * 100}%</span>
+      </div>
+      <div className="overflow-auto max-h-[56vh]" tabIndex={0} aria-label="Scrollable architecture diagram">
+        <div className="mermaid" ref={container} style={{ width: zoom * 100 + "%" }}>
+          Loading diagram…
+        </div>
+      </div>
+    </div>
   );
 }

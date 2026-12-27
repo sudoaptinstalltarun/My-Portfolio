@@ -4,10 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
+export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
   // Seed data on startup
   await storage.seedData();
 
@@ -34,41 +31,36 @@ export async function registerRoutes(
   app.post(api.contact.create.path, async (req, res) => {
     try {
       const input = api.contact.create.input.parse(req.body);
-      await storage.createContactMessage(input);
-
-      // Email Notification
-      if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-        const nodemailer = await import("nodemailer");
-        const transporter = nodemailer.createTransport({
-          service: "gmail",
-          auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS,
-          },
-        });
-
-        const mailOptions = {
-          from: process.env.EMAIL_USER,
-          to: "tarunkotian10@gmail.com",
-          subject: `New Portfolio Message from ${input.name}`,
-          text: `Name: ${input.name}\nEmail: ${input.email}\nMessage: ${input.message}`,
-        };
-
-        transporter.sendMail(mailOptions, (error: Error | null, info: any) => {
-          if (error) {
-            console.error("Email error:", error);
-          } else {
-            console.log("Email sent:", info.response);
-          }
-        });
+      const { EMAIL_USER, EMAIL_PASS } = process.env;
+      if (!EMAIL_USER || !EMAIL_PASS) {
+        res.status(503).json({ message: "Please use the email link to send your message." });
+        return;
       }
-
+      const nodemailer = await import("nodemailer");
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: EMAIL_USER, pass: EMAIL_PASS },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 12000,
+      });
+      const result = await transporter.sendMail({
+        from: EMAIL_USER,
+        to: "tarunkotian10@gmail.com",
+        replyTo: input.email,
+        subject: `New portfolio message from ${input.name}`,
+        text: `Name: ${input.name}\nEmail: ${input.email}\nMessage: ${input.message}`,
+      });
+      if (!result.accepted.length) {
+        res.status(502).json({ message: "Mail service declined the message." });
+        return;
+      }
       res.status(201).json({ success: true });
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid form data" });
       } else {
-        console.error("Server error:", err);
+        console.error("Contact form submission failed");
         res.status(500).json({ message: "Internal server error" });
       }
     }

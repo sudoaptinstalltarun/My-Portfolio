@@ -49,35 +49,23 @@ export function useCertifications() {
 
 export function useContact() {
   const { toast } = useToast();
-  
+
   return useMutation({
     mutationFn: async (data: InsertContactMessage) => {
-      // Client-side validation using Zod schema from routes if needed, 
-      // but api.contact.create.input.parse(data) would be redundant if using form lib
       const res = await fetch(api.contact.create.path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Failed to send message");
+
+      if (!res.ok || !api.contact.create.responses[201].safeParse(await res.json()).data?.success) {
+        throw new Error("Unable to confirm delivery");
       }
-      
-      return api.contact.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
       toast({
         title: "Message sent!",
         description: "Thank you for reaching out. I'll get back to you soon.",
-      });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
       });
     },
   });

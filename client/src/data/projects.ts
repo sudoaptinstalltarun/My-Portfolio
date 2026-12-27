@@ -11,9 +11,9 @@ export interface EngineeringProject {
 export const engineeringProjects: EngineeringProject[] = [
   {
     id: "ice-path",
-    title: "ICE-PATH — Lunar Ice Detection & Rover Traverse Planning",
-    stack: ["Python", "FastAPI", "React.js", "Vite", "DFSAR Radar Fusion", "A* Search Algorithm", "FastAPI", "pytest"],
-    description: "Lunar south-pole subsurface ice detection + landing-site & rover-traverse planning system developed with Team LunarKinematics for ISRO's Bharatiya Antariksh Hackathon (BAH) 2026 — Challenge 08.",
+    title: "ICE-PATH · Lunar rover planning",
+    stack: ["Python", "FastAPI", "React.js", "Vite", "DFSAR Radar Fusion", "A* Search Algorithm", "pytest"],
+    description: "For ISRO’s Bharatiya Antariksh Hackathon, our team combined lunar radar and terrain data to rank landing sites and plan rover routes near the south pole.",
     engineering: [
       "Fuses dual-frequency (L/S-band) DFSAR radar data with terrain and illumination models into an explainable 'Ice Confidence Index', rejecting single-band false positives from rough terrain.",
       "Ranks candidate landing sites against safety and resource constraints, including slope hazard, illumination profiles, communication line-of-sight, and ice potential.",
@@ -55,11 +55,11 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "aerothon-2026",
-    title: "AeroTHON 2026 — Autonomous UAS for Aerial Surveillance & Rapid Delivery",
-    stack: ["ROS2 Humble", "PX4 Autopilot", "MAVROS", "YOLOv8", "Jetson Nano", "MATLAB/Simulink", "Gazebo SITL"],
-    description: "Autonomy stack and flight dynamics system engineered for a 1.8kg X-frame quadrotor UAS competing in SAEINDIA's national AeroTHON contest.",
+    title: "AeroTHON · Autonomous quadrotor",
+    stack: ["ROS 2 Humble", "PX4 Autopilot", "MAVROS", "YOLOv8", "Jetson Nano", "MATLAB/Simulink", "Gazebo SITL"],
+    description: "A 1.8 kg quadrotor for aerial surveillance and delivery. ROS 2 and PX4 handle waypoint flight, while a vision node locates the drop target.",
     engineering: [
-      "Architected a full ROS2 Humble + PX4/MAVROS offboard control pipeline on a Jetson Nano interfacing with PX4 over serial, achieving stable waypoint navigation and takeoff sequences.",
+      "Architected a full ROS 2 Humble + PX4/MAVROS offboard control pipeline on a Jetson Nano interfacing with PX4 over serial, achieving stable waypoint navigation and takeoff sequences.",
       "Built a YOLOv8 real-time target identification node with PID-based camera-to-ground offset correction to trigger precision payload release.",
       "Performed flight dynamics simulation in Simulink to model 4-axis control loop response, wind shear disturbances, and evaluate PID vs LQR stability.",
       "Validated the complete navigation and vision stack inside a custom Gazebo SITL environment before physical test flights."
@@ -69,7 +69,7 @@ export const engineeringProjects: EngineeringProject[] = [
     classDef pixhawk fill:#1e293b,stroke:#10b981,stroke-width:2px,color:#fff;
     classDef ground fill:#1e293b,stroke:#f59e0b,stroke-width:2px,color:#fff;
     
-    subgraph Jetson [Jetson Nano - ROS2 Humble]
+    subgraph Jetson [Jetson Nano - ROS 2 Humble]
         YOLO[YOLOv8 CV Node]:::jetson
         PID[PID Pixel-to-Metre Target Calc]:::jetson
         Nav[Autonomy Mission Coordinator]:::jetson
@@ -99,9 +99,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "deepspace-anomaly",
-    title: "AI-Based Telemetry Anomaly Detection & Autonomous Spacecraft Decision Engine",
+    title: "Spacecraft anomaly detection",
     stack: ["Python", "Isolation Forest", "One-Class SVM", "LSTM Autoencoder", "Jupyter Notebooks", "HTML/JS Control Board"],
-    description: "Onboard full-stack AI system developed for India Space Academy's program, fusing sensor telemetry to predict failure and autonomously coordinate mitigation under communication delays.",
+    description: "I compared four models for spotting unusual spacecraft telemetry and built a simulated response system for when ground stations can’t intervene in time.",
     engineering: [
       "Built and evaluated 4 ML pipelines, achieving best-in-class anomaly detection using an Isolation Forest model (AUC-ROC: 0.976, False Alarm Rate: 2.4%).",
       "Developed a Remaining Useful Life (RUL) regression predictor based on NASA CMAPSS datasets, yielding a Mean Absolute Error of 51.8 cycles.",
@@ -147,9 +147,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "autonomous-mobile-robot",
-    title: "Autonomous Mobile Robot (Physical Hardware)",
+    title: "Autonomous mobile robot",
     stack: ["ROS 2 Jazzy", "Nav2", "SLAM Toolbox", "Raspberry Pi 5", "Python/C++", "LiDAR"],
-    description: "Custom differential drive robot engineered on the latest ROS 2 Jazzy Jalisco release for real-time spatial awareness, indoor mapping, and dynamic path planning.",
+    description: "I built a differential-drive robot around a Raspberry Pi 5. It maps indoor spaces with LiDAR and SLAM Toolbox, then uses Nav2 to plan routes around obstacles.",
     engineering: [
       "Tuned global and local costmaps for robust navigation through complex environments.",
       "Developed custom hardware-middleware interface nodes on Raspberry Pi 5 to link motors and wheel encoders.",
@@ -183,9 +183,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "hybrid-navigation-system",
-    title: "Hybrid Autonomous Navigation System (Simulated AGV)",
+    title: "Articubot · Hybrid navigation",
     stack: ["ROS 2", "Nav2", "OpenCV", "Gazebo", "Twist Mux", "PID Control"],
-    description: "Industrial-grade hybrid navigation architecture combining global Nav2 path planning with custom local OpenCV-based vision line-following guidance.",
+    description: "A simulated mobile robot switches between Nav2 route planning and camera-based line following. A velocity multiplexer resolves competing commands.",
     engineering: [
       "Simulated a custom URDF mobile robot in Gazebo, utilizing SLAM Toolbox and AMCL for real-time mapping and localization.",
       "Developed a custom vision pipeline utilizing OpenCV (HSV filtering) and PID control for high-precision local line-tracking.",
@@ -223,14 +223,14 @@ export const engineeringProjects: EngineeringProject[] = [
     PID -->|vision_cmd_vel| Mux
     Mux -->|Arbitrated /cmd_vel| Robot`,
     buttons: [
-      { label: "GitHub Profile", link: "https://github.com/sudoaptinstalltarun" }
+      { label: "GitHub Repo", link: "https://github.com/sudoaptinstalltarun/Articubot-Line-Navigator" }
     ]
   },
   {
     id: "warehouse-picking",
-    title: "Intelligent Autonomous Warehouse Picking Robot",
-    stack: ["ROS2 Humble", "OpenCV", "ArUco Markers", "A* Planner", "DWA Controller", "SLAM Toolbox", "Gazebo Classic"],
-    description: "Autonomous picking robot featuring camera-based item detection, a dynamic task re-scheduler, and mapping navigation built with Team SudoSquad for a robotics and AI hackathon.",
+    title: "Warehouse picking robot",
+    stack: ["ROS 2 Humble", "OpenCV", "ArUco Markers", "A* Planner", "DWA Controller", "SLAM Toolbox", "Gazebo Classic"],
+    description: "Our team used OpenCV and ArUco markers to identify items in a simulated warehouse and update the robot’s picking order as priorities changed.",
     engineering: [
       "Engineered an OpenCV + ArUco marker detection pipeline with temporal filters to stabilize pick targets and suppress false detections.",
       "Designed a dynamic task cost-scheduler scoring distance, priority, and weight, enabling path re-planning in <200ms upon new orders.",
@@ -272,9 +272,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "smart-room-occupancy",
-    title: "Smart Room Occupancy using AIML Model",
+    title: "Room occupancy detection",
     stack: ["AI/ML", "Data Modeling", "Sensor Fusion", "Edge Deployment", "TensorFlow"],
-    description: "Intelligent Edge system developed at Sahyadri College, focusing on building and deploying data models on resource-constrained hardware for occupancy detection and facility optimization.",
+    description: "An edge computing project at Sahyadri College that uses sensor data to estimate whether a room is occupied on hardware with limited memory and processing power.",
     engineering: [
       "Managed the complete ML lifecycle, from data acquisition and preprocessing to model training and data modeling.",
       "Optimized model parameters for inference stability on embedded edge hardware."
@@ -309,9 +309,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "catapult-launcher",
-    title: "Design of Portable Catapult Launcher for UAVs",
+    title: "Portable UAV launcher",
     stack: ["SolidWorks", "Ansys Workbench", "FEA Simulation", "Aerodynamics", "Mechanical Design"],
-    description: "Design and structural analysis of a portable catapult launch system for fixed-wing UAVs, developed during a research internship at the National Institute of Technology Karnataka.",
+    description: "At NIT Karnataka, I designed a portable catapult for fixed-wing aircraft and analysed the structure under launch loads in ANSYS Workbench.",
     engineering: [
       "Performed structural analysis (FEA) using Ansys to validate the launch catapult's operational limits.",
       "Managed the complete CAD-to-Simulation workflow for mechanical stress, tolerance stack-up, and aerodynamic load validation."
@@ -345,9 +345,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "smart-surveillance-robot",
-    title: "Smart Surveillance Robot (Distributed Control)",
+    title: "Remote surveillance robot",
     stack: ["Raspberry Pi", "Arduino IDE", "Distributed Control", "Serial Comms", "OpenCV"],
-    description: "Modular surveillance platform utilizing distributed control architecture, separating the high-level perception (Pi Camera) from the low-level mechanical control (Arduino).",
+    description: "A Raspberry Pi processes camera images while an Arduino handles the motors. A serial link lets the two boards coordinate motion.",
     engineering: [
       "Implemented the asynchronous serial communication protocol (UART) between the two controllers.",
       "Deployed a lightweight live video streaming server from the Raspberry Pi."
@@ -377,9 +377,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "articulate-x",
-    title: "ArticulateX (Robotic Arm Manipulation)",
+    title: "ArticulateX · Robotic arm",
     stack: ["Kinematics (FK/IK)", "Trajectory Planning", "Multi-DoF Control", "Microcontrollers", "Robotic Arm"],
-    description: "High-versatility articulated robotic arm combining complex revolute joints for precision manipulation, end-effector control, and path execution.",
+    description: "A five-axis manipulator uses forward and inverse kinematics to turn target coordinates into joint angles and plan gripper movements.",
     engineering: [
       "Modeled the manipulator kinematics (Forward & Inverse Kinematics) for cartesian target positioning.",
       "Programmed the low-level motion control firmware for multi-axis joint synchronization."
@@ -413,9 +413,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "agridrone-audit",
-    title: "Agridrone Audit (Computer Vision Payload)",
+    title: "AgriDrone · Crop monitoring",
     stack: ["YOLOv5", "OpenCV", "Edge AI", "MAVLink", "Team Challengers"],
-    description: "Intelligent perception system for agricultural UAVs, utilizing real-time Computer Vision for Evapotranspiration (ET) sensing and water-use optimization.",
+    description: "Our aerial vision system pairs crop detections with GPS coordinates to map crop health and support irrigation audits with Team Challengers.",
     engineering: [
       "Implemented and optimized a YOLO model for crop health detection and mapping.",
       "Developed the telemetry parsing system to link aerial vision data with precise GPS coordinates."
@@ -446,9 +446,9 @@ export const engineeringProjects: EngineeringProject[] = [
   },
   {
     id: "autonomous-drone",
-    title: "Autonomous UAV System (Flight Control)",
+    title: "Autonomous flight control",
     stack: ["GPS Navigation", "Flight Controllers", "MAVLink", "Failsafes", "Team Challengers"],
-    description: "Highly stable UAV platform developed with Team Challengers, focusing on precision autonomous mission execution, position-hold, and redundant safety protocols.",
+    description: "With Team Challengers, I worked on GPS waypoint missions, position hold and flight controller failsafes for an autonomous UAV.",
     engineering: [
       "Calibrated flight control parameters (PIDs) for extended, stable hover and waypoint mission accuracy.",
       "Configured complex failsafes including autonomous emergency landing and Return-to-Launch (RTL) scenarios."
