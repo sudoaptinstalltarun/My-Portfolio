@@ -101,7 +101,7 @@ export function InteractiveTerminal() {
           "----------------------------------------------------------\n" +
           "Currently in 4th year pursuing Robotics & Automation Engineering at Sahyadri College.\n" +
           "I build autonomous systems with navigation capabilities, including SLAM and Nav2. " +
-          "Open source contributor with merged code in ROS 2 Navigation (Nav2) documentation."
+          "I contributed a C++ fix to ros2_controllers and improved the Nav2 Costmap2D documentation."
         );
         break;
 
@@ -260,7 +260,6 @@ export function InteractiveTerminal() {
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              autoFocus
               maxLength={80}
             />
             {inputVal === "" && (

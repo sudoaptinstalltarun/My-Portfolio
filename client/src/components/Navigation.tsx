@@ -17,10 +17,11 @@ export function Navigation() {
   }, []);
 
   const navLinks = [
-    { name: "01 // About Me", to: "about" },
-    { name: "02 // Experience", to: "experience" },
-    { name: "03 // Projects", to: "projects" },
-    { name: "04 // Simulators", to: "simulators" },
+    { name: "About", to: "about" },
+    { name: "Open source", to: "contributions" },
+    { name: "Experience", to: "experience" },
+    { name: "Projects", to: "projects" },
+    { name: "Simulators", to: "simulators" },
   ];
 
   return (
@@ -46,7 +47,7 @@ export function Navigation() {
         </ScrollLink>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-4 lg:gap-8">
           {navLinks.map((link) => (
             <ScrollLink
               key={link.name}

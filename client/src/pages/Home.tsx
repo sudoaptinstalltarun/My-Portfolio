@@ -1,8 +1,8 @@
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Link as ScrollLink } from "react-scroll";
+import { FlightHero } from "@/components/FlightHero";
 import { 
   Download, 
-  ChevronDown, 
+
   Github, 
   Linkedin, 
   Mail,
@@ -13,7 +13,7 @@ import {
   MapPin,
   Phone,
   GraduationCap,
-  Terminal,
+
   ExternalLink
 } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -43,22 +43,8 @@ import {
   useContact 
 } from "@/hooks/use-portfolio";
 import profileImg from "@assets/482024-01-25_15-28-17_1771426037578.jpg";
-import { AuroraBackground, CardHoverEffect, MovingBorder, TextGenerateEffect } from "@/components/ui/aceternity";
+import { CardHoverEffect, MovingBorder } from "@/components/ui/aceternity";
 import { Magnetic } from "@/components/Magnetic";
-
-// Animation Variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12 }
-  }
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 15 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
-};
 
 export default function Home() {
   const { data: skills = [] } = useSkills();
@@ -130,95 +116,7 @@ export default function Home() {
       
       {/* 01 / ABOUT SECTION */}
       <div id="about">
-        {/* Landing Hero Section */}
-        <section 
-          id="hero" 
-          className="relative min-h-screen flex items-center pt-24 pb-16"
-        >
-          <AuroraBackground className="absolute inset-0" />
-          <div aria-hidden="true" className="hero-scanline absolute inset-0 z-[1]" />
-          <div className="container mx-auto px-4 md:px-6 relative z-10 max-w-5xl">
-            <motion.div 
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className="grid lg:grid-cols-12 gap-12 items-center"
-            >
-              {/* Hero text credentials (col-span-7) */}
-              <div className="lg:col-span-7 space-y-8 text-left">
-                <motion.div 
-                  variants={itemVariants} 
-                  className="inline-block px-3 py-1 border border-white/[0.06] text-primary font-mono text-[10px] tracking-widest uppercase font-semibold bg-white/[0.02] rounded-sm"
-                >
-                  [ 00 // SYSTEM_INIT ]
-                </motion.div>
-                
-                <motion.h1 
-                  variants={itemVariants} 
-                  className="hero-glitch text-5xl md:text-7xl font-display font-light tracking-tighter leading-none text-white"
-                >
-                  <TextGenerateEffect words="Tarun" className="mr-[0.28em]" />
-                  <span className="font-bold text-primary">
-                    <TextGenerateEffect words="Kumar" delay={0.12} />
-                  </span>
-                </motion.h1>
-                
-                <motion.p 
-                  variants={itemVariants} 
-                  className="text-lg md:text-xl text-muted-foreground font-light leading-relaxed max-w-2xl"
-                >
-                  I build autonomous robotic systems using <span className="text-white font-mono">ROS2, Nav2, and SLAM</span> — from physics simulation to physical hardware deployment. Active contributor to the official <span className="text-primary font-medium">ROS2 Navigation2</span> stack.
-                </motion.p>
-                
-                <motion.div variants={itemVariants} className="flex flex-wrap gap-4 select-none">
-                  <Magnetic>
-                    <Button 
-                      size="sm" 
-                      className="h-10 rounded-full px-6 text-xs font-mono tracking-wider uppercase bg-white text-black hover:bg-white/90 transition-all shadow-none" 
-                      asChild
-                    >
-                      <ScrollLink to="projects" smooth={true} duration={500} offset={-80} className="cursor-pointer">
-                        View Projects
-                      </ScrollLink>
-                    </Button>
-                  </Magnetic>
-                  <Magnetic>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="h-10 rounded-full px-6 text-xs font-mono tracking-wider uppercase border-white/[0.08] text-white bg-transparent hover:bg-white/5 transition-all shadow-none" 
-                      asChild
-                    >
-                      <ScrollLink to="simulators" smooth={true} duration={500} offset={-80} className="cursor-pointer">
-                        Try Simulators
-                      </ScrollLink>
-                    </Button>
-                  </Magnetic>
-                </motion.div>
-              </div>
-
-              {/* Terminal Column (col-span-5) */}
-              <motion.div 
-                variants={itemVariants} 
-                className="lg:col-span-5 w-full"
-              >
-                <InteractiveTerminal />
-              </motion.div>
-            </motion.div>
-          </div>
-
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.3 }}
-            transition={{ delay: 1.5, duration: 1 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 text-muted-foreground select-none"
-          >
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-[9px] uppercase tracking-[0.2em] font-mono">Scroll</span>
-              <ChevronDown className="w-4 h-4 animate-bounce" />
-            </div>
-          </motion.div>
-        </section>
+        <FlightHero />
 
         {/* Dossier Dossier Details (Bio, Skills, Education) */}
         <section className="py-24 border-t border-b border-white/[0.04]">
@@ -238,7 +136,7 @@ export default function Home() {
                 <div className="space-y-4 text-center sm:text-left">
                   <h3 className="text-xl font-display font-medium text-white">Tarun Kumar</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed font-light">
-                    I'm a 4th year Robotics & Automation Engineering student at Sahyadri College, Mangaluru. I focus on autonomous vehicles, SLAM, flight kinematics, and embedded computing. My research includes UAV design optimization and FEA simulation during my NIT Karnataka internship.
+                    I’m a final-year Robotics and Automation student at Sahyadri College of Engineering & Management in Mangaluru. I use ROS 2, Nav2 and SLAM to take mobile robots from Gazebo to hardware. At NIT Karnataka, I worked on UAV design and finite element analysis.
                   </p>
                   <div className="flex justify-center sm:justify-start gap-4 pt-1 text-muted-foreground select-none">
                     <a href="https://github.com/sudoaptinstalltarun" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
@@ -373,29 +271,8 @@ export default function Home() {
               <ExperienceTimeline experiences={experience} />
             </div>
             
-            {/* Sidebar Highlighting ROS2 contribution */}
             <div className="lg:col-span-4 space-y-6">
-              <div className="p-6 rounded-lg border border-white/[0.06] bg-black/40 relative overflow-hidden group hover:border-primary/30 transition-all duration-300">
-                <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
-                <span className="font-mono text-[9px] tracking-widest text-primary uppercase font-bold block mb-3">
-                  // Featured Contribution
-                </span>
-                <h4 className="text-base font-display text-white font-semibold tracking-tight mb-2 flex items-center gap-2">
-                  ros-navigation / nav2
-                </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed font-light mb-4">
-                  Contributed downstream parameter settings and Costmap2D obstacle boundary guides for the core ROS2 Nav2 stack, merged into the official release documentation.
-                </p>
-                <a 
-                  href="https://github.com/ros-navigation/docs.nav2.org" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="font-mono text-[10px] text-white hover:text-primary transition-colors flex items-center gap-1 select-none"
-                >
-                  [ View Merged PR ↗ ]
-                </a>
-              </div>
-
+              <InteractiveTerminal />
               {/* Print resume */}
               <div className="p-6 rounded-lg border border-white/[0.06] bg-[#0c0c0c] flex items-center justify-between">
                 <div className="space-y-1">
@@ -431,7 +308,7 @@ export default function Home() {
               >
                 <div className="flex h-full flex-col justify-between p-6">
                   <div className="space-y-4">
-                    <div className="flex justify-between items-start gap-4">
+                    <div className="flex flex-col-reverse items-start gap-3">
                       <h3 className="text-lg font-display font-semibold text-white group-hover:text-primary transition-colors leading-tight">
                         {project.title}
                       </h3>
@@ -533,7 +410,7 @@ export default function Home() {
             <div className="lg:col-span-5 space-y-6 flex flex-col justify-between">
               <div className="space-y-4 text-left">
                 <p className="text-sm text-muted-foreground font-light leading-relaxed">
-                  Initialize a secure communication connection for internships, open-source coordination, or technical review of autonomous mobile systems.
+                  Get in touch about robotics internships, UAV projects or open-source collaboration.
                 </p>
                 <div className="divide-y divide-white/[0.05]">
                   {[
