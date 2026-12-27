@@ -6,3 +6,7 @@ vite.config.ts.*
 *.tar.gz
 git/
 git.zip
+# Local environment and credentials
+.env
+.env.*
+!.env.example
