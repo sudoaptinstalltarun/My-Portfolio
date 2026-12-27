@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight, Crosshair } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const links = [
   ["projects", "Projects"],
@@ -46,12 +46,11 @@ export function Navigation() {
       <div className="wrap flex items-center justify-between">
         <a
           className="brand"
-          aria-label="Tarun Kumar, back to top"
+          aria-label="tk, Tarun Kumar, back to top"
           href="#hero"
           onClick={() => setOpen(false)}
         >
-          <Crosshair />
-          TK
+          <span>tk</span>
         </a>
         <div id="menu" className={open ? "links show" : "links"}>
           {links.map(([id, label]) => (
