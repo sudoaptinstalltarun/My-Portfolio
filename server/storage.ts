@@ -1,5 +1,5 @@
-import { engineeringProjects, projectPath } from "../client/src/data/projects";
-import { skills, experience, education } from "../client/src/data/portfolio";
+import { engineeringProjects, projectPath } from "../client/src/data/projects.js";
+import { skills, experience, education } from "../client/src/data/portfolio.js";
 import {
   type Project,
   type Skill,
@@ -7,7 +7,7 @@ import {
   type Education,
   type ContactMessage,
   type InsertContactMessage,
-} from "@shared/schema";
+} from "../shared/schema.js";
 
 export interface IStorage {
   getProjects(): Promise<Project[]>;

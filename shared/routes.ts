@@ -5,7 +5,7 @@ import {
   skillSchema, 
   experienceSchema, 
   educationSchema 
-} from './schema';
+} from './schema.js';
 
 export const api = {
   projects: {

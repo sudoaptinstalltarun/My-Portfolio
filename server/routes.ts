@@ -1,13 +1,9 @@
 import type { Express } from "express";
-import type { Server } from "http";
-import { storage } from "./storage";
-import { api } from "../shared/routes";
+import { storage } from "./storage.js";
+import { api } from "../shared/routes.js";
 import { z } from "zod";
 
-export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
-  // Seed data on startup
-  await storage.seedData();
-
+export function registerRoutes(app: Express) {
   app.get(api.projects.list.path, async (req, res) => {
     const projects = await storage.getProjects();
     res.json(projects);
@@ -65,6 +61,4 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       }
     }
   });
-
-  return httpServer;
 }

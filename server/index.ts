@@ -66,7 +66,7 @@ export const initServer = async () => {
   if (serverInitializationPromise) return serverInitializationPromise;
 
   serverInitializationPromise = (async () => {
-    await registerRoutes(httpServer, app);
+    registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
