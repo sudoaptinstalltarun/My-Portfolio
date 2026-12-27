@@ -13,6 +13,8 @@ export function MermaidDiagram({ chart }: { chart: string }) {
         mermaid.initialize({
           startOnLoad: false,
           theme: "dark",
+          themeCSS:
+            ".edgeLabel p, .edgeLabel span {color:#fff !important;background-color:#29352f !important}",
           securityLevel: "strict",
           suppressErrorRendering: true,
           fontFamily: "Arial, sans-serif",
@@ -41,7 +43,12 @@ export function MermaidDiagram({ chart }: { chart: string }) {
         </button>
         <span className="ml-auto text-muted-foreground font-mono">{zoom * 100}%</span>
       </div>
-      <div className="overflow-auto max-h-[56vh]" tabIndex={0} aria-label="Scrollable architecture diagram">
+      <div
+        role="region"
+        className="overflow-auto max-h-[56vh]"
+        tabIndex={0}
+        aria-label="Scrollable architecture diagram"
+      >
         <div className="mermaid" ref={container} style={{ width: zoom * 100 + "%" }}>
           Loading diagram…
         </div>

@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { engineeringProjects, projectPath } from "../data/projects";
 import { caseStudies } from "../data/caseStudies";
 import { Cpu, Plane, Table, Terminal, Sigma, ShieldAlert } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 export function CaseStudiesSection() {
   const [activeTab, setActiveTab] = useState(caseStudies[0].id);
   const currentStudy = caseStudies.find((study) => study.id === activeTab) || caseStudies[0];
 
+  const project = engineeringProjects.find((p) => p.id === currentStudy.id)!;
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6 font-sans text-xs">
       {/* Tabs */}
@@ -99,7 +100,12 @@ export function CaseStudiesSection() {
                 <h4 className="text-[11px] font-mono font-bold text-primary uppercase tracking-wider border-b border-white/[0.05] pb-2 inline-block select-none">
                   Classification Models Comparison
                 </h4>
-                <div className="overflow-x-auto rounded border border-white/[0.05] bg-black/20">
+                <div
+                  role="region"
+                  aria-label="Model comparison"
+                  tabIndex={0}
+                  className="overflow-x-auto rounded border border-white/[0.05] bg-black/20"
+                >
                   <table className="w-full text-left font-mono text-[11px] border-collapse">
                     <thead>
                       <tr className="bg-black/40 border-b border-white/[0.05] text-muted-foreground uppercase font-bold tracking-wider select-none">
@@ -159,8 +165,11 @@ export function CaseStudiesSection() {
                 <p className="text-[11px] text-muted-foreground leading-relaxed font-light">
                   {currentStudy.performanceMetrics
                     ? "The model comparison uses simulated anomalies and sensor data. These scores describe the test dataset."
-                    : "The nominal calculation uses 1.32 kgf per motor. The project lists 2.87∶1 separately as the design ratio."}
+                    : "The README estimates hover time. The MATLAB mission profile varies power by flight phase. Actual flight endurance has not been established here."}
                 </p>
+                <a className="block font-medium text-primary underline" href={projectPath(project)}>
+                  View project and sources ↗
+                </a>
               </div>
             </div>
           </div>

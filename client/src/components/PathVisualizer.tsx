@@ -13,12 +13,29 @@ interface GridNode {
 }
 
 export function PathVisualizer() {
+  const host = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState<number | null>(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      setColumns(width < 362 ? 9 : width < 510 ? 12 : 18);
+    });
+    observer.observe(host.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={host} className="map-host w-full mx-auto">
+      {columns && <PathGrid key={columns} columns={columns} />}
+    </div>
+  );
+}
+
+function PathGrid({ columns: COLS }: { columns: number }) {
   const ROWS = 12;
-  const COLS = 18;
   const START_ROW = 2;
   const START_COL = 2;
   const END_ROW = 9;
-  const END_COL = 15;
+  const END_COL = COLS - 3;
 
   const [grid, setGrid] = useState<GridNode[][]>([]);
   const timer = useRef<number>();
@@ -197,7 +214,7 @@ export function PathVisualizer() {
         break;
       }
 
-      // Skip start node in viscosity animations
+      // Leave the start marker visible during search
       if (!(current.row === START_ROW && current.col === START_COL)) {
         visitedInOrder.push(current);
       }
@@ -313,7 +330,7 @@ export function PathVisualizer() {
   return (
     <div className="glass border border-white/[0.05] w-full max-w-4xl mx-auto rounded-lg overflow-hidden flex flex-col lg:flex-row font-mono text-xs select-none shadow-2xl">
       {/* Path Finding Grid */}
-      <div className="flex-grow p-5 bg-black/40 flex flex-col justify-between gap-4">
+      <div className="min-w-0 flex-grow p-3 sm:p-5 bg-black/40 flex flex-col justify-between gap-4">
         <span className="text-[11px] font-bold text-primary uppercase tracking-widest">
           Grid map · S = start · G = goal
         </span>
@@ -375,7 +392,10 @@ export function PathVisualizer() {
         </div>
 
         {/* Telemetry info */}
-        <div className="flex flex-wrap gap-2 justify-between text-[11px] text-muted-foreground pt-3 px-1 border-t border-white/[0.05]">
+        <div
+          role="status"
+          className="flex flex-wrap gap-2 justify-between text-[11px] text-muted-foreground pt-3 px-1 border-t border-white/[0.05]"
+        >
           <span>
             EXPLORED: <span className="text-white font-bold">{nodesVisitedCount}</span>
           </span>
@@ -398,10 +418,10 @@ export function PathVisualizer() {
       </div>
 
       {/* Control Panel (Right) */}
-      <div className="w-full lg:w-80 p-6 border-t lg:border-t-0 lg:border-l border-white/[0.05] bg-black/20 flex flex-col justify-between gap-6">
+      <div className="w-full lg:w-80 shrink-0 p-6 border-t lg:border-t-0 lg:border-l border-white/[0.05] bg-black/20 flex flex-col justify-between gap-6">
         <div className="space-y-6">
           <div>
-            <h4 className="text-xs font-bold text-white mb-1 uppercase tracking-wider">A* path planner</h4>
+            <h3 className="text-xs font-bold text-white mb-1 uppercase tracking-wider">A* path planner</h3>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Draw walls on the grid or generate a maze. Start the solver to find the shortest route from S to
               G. Use the arrow keys and space to edit with a keyboard.

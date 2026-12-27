@@ -6,6 +6,7 @@ export const projectSchema = z.object({
   description: z.string(),
   technologies: z.array(z.string()).optional(),
   link: z.string().optional(),
+  repository: z.string().url().optional(),
   category: z.string(),
 });
 

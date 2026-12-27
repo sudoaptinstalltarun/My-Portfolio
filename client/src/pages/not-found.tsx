@@ -1,21 +1,24 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { ProjectSketch } from "@/components/ProjectSketch";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <main className="min-h-screen grid place-items-center p-6">
+      <div className="max-w-xl space-y-6">
+        <span className="caption">Tarun Kumar · 404</span>
+        <h1 className="text-4xl md:text-6xl font-bold">Page not found</h1>
+        <p className="text-muted-foreground">
+          This link may have changed. Explore my robotics and UAV projects or get in touch.
+        </p>
+        <ProjectSketch field="Robotics" id="navigation" />
+        <nav className="project-resources" aria-label="Portfolio">
+          <a href="/">
+            <ArrowLeft size={16} /> Home
+          </a>
+          <a href="/#projects">Projects</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+      </div>
+    </main>
   );
 }

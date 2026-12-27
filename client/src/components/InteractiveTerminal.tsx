@@ -67,7 +67,7 @@ export function InteractiveTerminal() {
   };
 
   const processCommand = (cmd: string) => {
-    const parts = cmd.toLowerCase().split(" ");
+    const parts = cmd.trim().toLowerCase().split(/\s+/);
     const mainCommand = parts[0];
     const args = parts.slice(1);
 
@@ -100,7 +100,7 @@ export function InteractiveTerminal() {
         addOutput(
           "Tarun Kumar — ROS2 Developer & Autonomous Robotics Engineer\n" +
             "----------------------------------------------------------\n" +
-            "Currently in 4th year pursuing Robotics & Automation Engineering at Sahyadri College.\n" +
+            "Final-year Robotics & Automation student at Sahyadri College. Expected graduation in 2027. Available immediately for internships.\n" +
             "I build autonomous systems with navigation capabilities, including SLAM and Nav2. " +
             "I contributed a C++ fix to ros2_controllers and improved the Nav2 Costmap2D documentation.",
         );
@@ -137,10 +137,10 @@ export function InteractiveTerminal() {
           break;
         }
 
-        const index = parseInt(idStr, 10) - 1;
-        if (isNaN(index) || index < 0 || index >= engineeringProjects.length) {
+        const index = args.length === 1 && /^[1-9]\d*$/.test(idStr) ? Number(idStr) - 1 : -1;
+        if (index < 0 || index >= engineeringProjects.length) {
           addOutput(
-            `Error: Project number '${idStr}' not found. Enter a number between 1 and ${engineeringProjects.length}.`,
+            `Error: Enter one whole project number between 1 and ${engineeringProjects.length}.`,
             "error",
           );
           break;
@@ -152,7 +152,7 @@ export function InteractiveTerminal() {
         pOutput += `Summary: ${project.description}\n\n`;
         pOutput += `Execution Highlights:\n`;
         project.engineering.forEach((bullet, i) => {
-          pOutput += `  0${i + 1}_ ${bullet}\n`;
+          pOutput += `  ${String(i + 1).padStart(2, "0")}_ ${bullet}\n`;
         });
         addOutput(pOutput);
         break;

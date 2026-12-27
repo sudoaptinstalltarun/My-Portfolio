@@ -25,10 +25,10 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { Navigation } from "@/components/Navigation";
 import { SectionHeading } from "@/components/SectionHeading";
-import { type EngineeringProject } from "@/data/projects";
+import { engineeringProjects, projectPath, type EngineeringProject } from "@/data/projects";
 import { InteractiveTerminal } from "@/components/InteractiveTerminal";
 import { ProjectModal } from "@/components/ProjectModal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ExperienceTimeline } from "@/components/ExperienceTimeline";
 import { PidSimulator } from "@/components/PidSimulator";
 import { PathVisualizer } from "@/components/PathVisualizer";
@@ -47,11 +47,49 @@ export default function Home() {
   const { mutate: sendMessage, isPending, isError } = useContact();
 
   const [selectedProject, setSelectedProject] = useState<EngineeringProject | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  useEffect(() => {
+    // The section content is rendered by React after the browser's first fragment lookup.
+    const target = document.getElementById(window.location.hash.slice(1));
+    let cancelled = false;
+    if (target) {
+      document.fonts.ready.then(() => {
+        if (!cancelled && location.hash === "#" + target.id) {
+          target.scrollIntoView({ behavior: "instant" });
+        }
+      });
+    }
+    const restore = () => {
+      setSelectedProject(engineeringProjects.find((p) => projectPath(p) === location.pathname) ?? null);
+    };
+    window.addEventListener("popstate", restore);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("popstate", restore);
+    };
+  }, []);
+  useEffect(() => {
+    if (!selectedProject) return;
+    const previousTitle = document.title;
+    const listPosition = window.scrollY;
+    document.title = selectedProject.title + " | Tarun Kumar";
+    return () => {
+      document.title = previousTitle;
+      // History traversal can move focus to the body after a native dialog closes.
+      const trigger = document.querySelector<HTMLAnchorElement>(
+        '.details-link[href="' + projectPath(selectedProject) + '"]',
+      );
+      requestAnimationFrame(() => {
+        if (document.querySelector("dialog[open]")) return;
+        // Returning to /#projects can otherwise jump to the section heading.
+        window.scrollTo({ top: listPosition, behavior: "instant" });
+        if (document.activeElement === document.body) trigger?.focus({ preventScroll: true });
+      });
+    };
+  }, [selectedProject]);
   const [sandboxTab, setSandboxTab] = useState<"pid" | "astar" | "hardware" | "research">("pid");
   const openProjectDetails = (project: EngineeringProject) => {
+    history.pushState({ project: project.id }, "", projectPath(project));
     setSelectedProject(project);
-    setIsModalOpen(true);
   };
 
   const form = useForm<InsertContactMessage>({
@@ -60,7 +98,15 @@ export default function Home() {
   });
 
   const onSubmit = (data: InsertContactMessage) => {
-    sendMessage(data, { onSuccess: () => form.reset() });
+    const sent = form.getValues();
+    sendMessage(data, {
+      onSuccess: () => {
+        const current = form.getValues();
+        if (current.name === sent.name && current.email === sent.email && current.message === sent.message) {
+          form.reset();
+        }
+      },
+    });
   };
 
   const makeDraft = () => {
@@ -141,8 +187,9 @@ export default function Home() {
                     <h3 className="text-xl font-display font-medium text-white">Tarun Kumar</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed font-light">
                       I’m a final-year Robotics and Automation student at Sahyadri College of Engineering &
-                      Management in Mangaluru. I test navigation in Gazebo before running ROS 2 and Nav2 on my
-                      own mobile robots. At NIT Karnataka, I worked on UAV design and finite element analysis.
+                      Management in Mangaluru, graduating in 2027. I test navigation in Gazebo before running
+                      ROS 2 and Nav2 on my own mobile robots. At NIT Karnataka, I worked on UAV design and
+                      finite element analysis.
                     </p>
                     <div className="flex justify-center sm:justify-start gap-4 pt-1 text-muted-foreground select-none">
                       <a
@@ -196,9 +243,9 @@ export default function Home() {
 
               {/* Technical skills Stack */}
               <div className="pt-12 space-y-4">
-                <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
+                <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
                   Technical skills
-                </span>
+                </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {skills.map((skillGroup: any) => (
                     <div
@@ -206,9 +253,9 @@ export default function Home() {
                       className="border border-white/[0.05] rounded-lg p-5 bg-black/40 space-y-3 hover:border-white/[0.1] transition-colors flex flex-col justify-between"
                     >
                       <div className="space-y-2">
-                        <h5 className="font-mono text-[11px] uppercase text-primary font-bold tracking-wider">
+                        <h4 className="font-mono text-[11px] uppercase text-primary font-bold tracking-wider">
                           {skillGroup.category}
-                        </h5>
+                        </h4>
                         <div className="flex flex-wrap gap-1.5">
                           {skillGroup.items.map((skill: string) => (
                             <span key={skill} className="skill-badge rounded-sm">
@@ -226,9 +273,9 @@ export default function Home() {
 
               {/* Education Stack */}
               <div className="pt-12 space-y-4">
-                <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
+                <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
                   Education
-                </span>
+                </h3>
                 <div className="border border-white/[0.05] rounded-lg bg-black/40 divide-y divide-white/[0.05]">
                   {education.map((edu: any) => (
                     <div
@@ -236,9 +283,9 @@ export default function Home() {
                       className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div>
-                        <h5 className="text-sm font-semibold text-white tracking-tight leading-tight">
+                        <h4 className="text-sm font-semibold text-white tracking-tight leading-tight">
                           {edu.institution}
-                        </h5>
+                        </h4>
                         <p className="text-[11px] font-mono text-muted-foreground uppercase mt-1 tracking-tight">
                           {edu.degree}
                         </p>
@@ -253,9 +300,9 @@ export default function Home() {
 
               {/* Certifications Stack */}
               <div className="pt-12 space-y-4">
-                <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
+                <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase block">
                   Certifications
-                </span>
+                </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {certifications.map((cert: any) => {
                     const content = (
@@ -328,9 +375,9 @@ export default function Home() {
 
                 <div className="p-6 rounded-lg border border-white/[0.06] bg-[#0c0c0c] flex items-center justify-between">
                   <div className="space-y-1">
-                    <h5 className="text-[11px] font-mono font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-[11px] font-mono font-bold text-white uppercase tracking-wider">
                       Résumé
-                    </h5>
+                    </h3>
                     <p className="text-[11px] text-muted-foreground font-light">Complete technical details</p>
                   </div>
                   <Button
@@ -362,7 +409,8 @@ export default function Home() {
               <div className="lg:col-span-5 space-y-6 flex flex-col justify-between">
                 <div className="space-y-4 text-left">
                   <p className="text-sm text-muted-foreground font-light leading-relaxed">
-                    Get in touch about robotics internships, UAV projects or open-source collaboration.
+                    I’m available immediately for robotics and UAV internships. I also welcome open-source
+                    collaborations.
                   </p>
                   <div className="divide-y divide-white/[0.05]">
                     {[
@@ -496,7 +544,7 @@ export default function Home() {
         </div>
       </footer>
 
-      <ProjectModal project={selectedProject} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <ProjectModal project={selectedProject} onClose={() => history.back()} />
     </div>
   );
 }

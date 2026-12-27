@@ -125,6 +125,7 @@ export function FlightHero() {
             I build robots that navigate indoors and drones that survey crops. I contribute to ROS 2 through
             ros2_controllers and Nav2.
           </p>
+          <span className="availability">Available immediately for internships</span>
           <div className="flex flex-wrap gap-3">
             <a className="solid" href="#projects">
               View projects <ArrowDownRight size={18} />

@@ -20,16 +20,16 @@ const hardwareItems: HardwareItem[] = [
     category: "UAV Systems",
     image: "/drone_blueprint.png",
     description:
-      "An X-frame quadcopter engineered for autonomous navigation, obstacle clearance, and payload release. Powered by a companion computer coordinating high-level vision logic with an autopilot controller.",
+      "This illustration shows the X-frame layout. The specifications come from the AeroTHON MATLAB model for a simulated delivery mission.",
     specs: [
-      { label: "Flight Controller", value: "Pixhawk 6C (PX4 Autopilot)" },
-      { label: "Companion Computer", value: "NVIDIA Jetson Nano (4GB)" },
-      { label: "Thrust-to-Weight Ratio", value: "2.87 : 1" },
-      { label: "Battery Pack", value: "4S LiPo (5200 mAh)" },
-      { label: "Empty Weight", value: "1.45 kg" },
-      { label: "Payload Capacity", value: "0.35 kg" },
+      { label: "Takeoff mass", value: "1.8 kg" },
+      { label: "Payload in model", value: "100 g" },
+      { label: "Arm length", value: "200 mm" },
+      { label: "Battery", value: "4S LiPo · 3300 mAh" },
+      { label: "Empty mass", value: "1.7 kg" },
+      { label: "Motor rating", value: "880 KV" },
     ],
-    components: ["MAVROS Telemetry", "YOLOv8 CV Target Node", "Payload Release Servo", "Lidar Altimeter"],
+    components: ["AIR2216 motors", "10 × 4.5 propellers", "4S battery"],
   },
   {
     id: "robotic-arm",
@@ -94,7 +94,7 @@ export function HardwareGallery() {
       <div className="flex justify-between items-center select-none border-b border-white/[0.05] pb-4">
         <div className="space-y-1">
           <span className="font-mono text-[11px] text-primary font-bold uppercase tracking-widest block">
-            // Hardware Build Log
+            Design illustrations
           </span>
           <h3 className="text-xl font-display font-semibold text-white tracking-tight leading-none">
             Hardware designs
@@ -138,7 +138,7 @@ export function HardwareGallery() {
 
             <img
               src={currentItem.image}
-              alt={currentItem.title}
+              alt={currentItem.title + " design illustration"}
               className="w-full max-w-[360px] h-auto object-contain brightness-90 group-hover:scale-105 transition-transform duration-700 pointer-events-none"
             />
           </div>

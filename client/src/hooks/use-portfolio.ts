@@ -5,20 +5,6 @@ import type { InsertContactMessage } from "@shared/schema";
 
 import * as portfolioData from "../data/portfolio";
 
-// Helper to throw on error
-const fetcher = async (url: string) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Failed to fetch data");
-  return res.json();
-};
-
-export function useProjects() {
-  return useQuery({
-    queryKey: ["projects"],
-    queryFn: async () => portfolioData.projects,
-  });
-}
-
 export function useSkills() {
   return useQuery({
     queryKey: ["skills"],

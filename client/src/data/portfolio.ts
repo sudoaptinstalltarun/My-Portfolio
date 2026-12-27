@@ -1,83 +1,8 @@
-import { 
-  Cpu, 
-  Code2, 
-  Plane, 
-  Database,
-  GraduationCap
-} from "lucide-react";
-
-export const projects = [
-  {
-    id: 1,
-    title: "Articubot Line Navigator",
-    description: "ROS 2 mobile robot with autonomous line-following behaviour built on top of the Nav2 navigation stack. Implements a custom controller node for line detection and path correction, integrated with LiDAR-based obstacle avoidance. Contributed upstream documentation improvements to ros-navigation/docs.nav2.org.",
-    technologies: ["ROS2", "Nav2", "Python", "LiDAR", "Raspberry Pi", "SLAM"],
-    category: "Robotics",
-    link: "https://github.com/sudoaptinstalltarun/articulat_bot"
-  },
-  {
-    id: 2,
-    title: "Autonomous Mobile Robot",
-    description: "A custom-built differential drive robot designed for autonomous navigation and mapping in indoor environments. Powered by ROS 2 Jazzy Jalisco on a Raspberry Pi 5/4, it utilizes a robust hardware-software architecture to perform Simultaneous Localization and Mapping (SLAM) and autonomous path planning.",
-    technologies: ["ROS2", "Python", "Raspberry Pi", "SLAM", "Path Planning", "LiDAR"],
-    category: "Robotics",
-    link: "https://github.com/sudoaptinstalltarun/articulat_bot"
-  },
-  {
-    id: 3,
-    title: "AgriDrone Audit System",
-    description: "Drone-based intelligent crop monitoring system using AI vision analytics for ET sensing and irrigation water use accounting. Developed as part of Team Challengers to optimize agricultural water management through precise aerial sensing and YOLOv5-powered detection.",
-    technologies: ["YOLOv5", "OpenCV", "UAV Systems", "Python", "Agriculture Tech"],
-    category: "UAV",
-    link: "https://github.com/sudoaptinstalltarun"
-  },
-  {
-    id: 4,
-    title: "Portable Catapult Launcher for UAV",
-    description: "Design and structural analysis of a portable catapult launch system for fixed-wing UAVs. Developed during the NIT Karnataka research internship with a focus on mechanical robustness, stress analysis, and field deployability.",
-    technologies: ["SolidWorks", "ANSYS Workbench", "Mechanical Design", "UAV Systems"],
-    category: "Engineering",
-    link: "https://github.com/sudoaptinstalltarun"
-  },
-  {
-    id: 5,
-    title: "Autonomous Drone",
-    description: "A highly stable and efficient drone equipped with GPS technology, featuring precise location holding and autonomous emergency landing capabilities. Developed for high-reliability flight missions using ArduPilot flight controller.",
-    technologies: ["ArduPilot", "GPS", "Autonomous Landing", "UAV", "Flight Stability"],
-    category: "UAV",
-    link: "https://github.com/sudoaptinstalltarun"
-  },
-  {
-    id: 6,
-    title: "Smart Surveillance Robot",
-    description: "A Raspberry Pi-powered smart surveillance robot featuring a live camera feed and remote movement control. Designed for home security, remote monitoring, and as a learning platform for robotics integration.",
-    technologies: ["Raspberry Pi", "Arduino", "Python", "OpenCV", "Live Streaming"],
-    category: "Robotics",
-    link: "https://github.com/sudoaptinstalltarun"
-  },
-  {
-    id: 7,
-    title: "SmartRoom Occupancy",
-    description: "An AI/ML based model for intelligent room occupancy detection. Focused on data modelling and computer vision to create efficient space management solutions using real-time sensor input.",
-    technologies: ["Python", "TensorFlow", "AI/ML", "Data Modelling"],
-    category: "AI",
-    link: "https://github.com/sudoaptinstalltarun"
-  },
-  {
-    id: 8,
-    title: "ArticulateX Robotic Arm",
-    description: "A highly versatile robotic arm combining advanced revolute and articulated joints for precision and flexibility. Designed for complex manipulation tasks with a focus on mechanical engineering and joint kinematics.",
-    technologies: ["Robotic Arm", "Kinematics", "SolidWorks", "Precision Engineering"],
-    category: "Robotics",
-    link: "https://github.com/sudoaptinstalltarun"
-  }
-];
-
 export const skills = [
   {
     id: 1,
     category: "Robotics & Autonomous Systems",
-    items: ["ROS2 Humble", "Nav2", "SLAM", "Path Planning", "Autonomous Navigation", "Autonomous Robots", "Mobile Robotics", "Sensor Fusion", "Robot Kinematics"]
+    items: ["ROS 2 Jazzy", "ROS 2 Humble", "Nav2", "SLAM", "Path Planning", "Autonomous Navigation", "Autonomous Robots", "Mobile Robotics", "Sensor Fusion", "Robot Kinematics"]
   },
   {
     id: 2,
@@ -140,7 +65,7 @@ export const education = [
     id: 1,
     degree: "B.E. Robotics and Automation Engineering",
     institution: "Sahyadri College of Engineering and Management",
-    year: "2023 – Present"
+    year: "2023 – 2027 (expected)"
   },
   {
     id: 2,

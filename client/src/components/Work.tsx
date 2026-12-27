@@ -1,46 +1,20 @@
 import { ProjectSketch } from "./ProjectSketch";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Bot, Orbit, Plane, Cpu, Search, Github } from "lucide-react";
-import { engineeringProjects, type EngineeringProject } from "@/data/projects";
+import { engineeringProjects, projectPath, matchesSearch, type EngineeringProject } from "@/data/projects";
 import { SectionHeading } from "./SectionHeading";
 
-const fields = {
-  Robotics: {
-    icon: Bot,
-    ids: [
-      "autonomous-mobile-robot",
-      "hybrid-navigation-system",
-      "warehouse-picking",
-      "smart-surveillance-robot",
-      "articulate-x",
-    ],
-  },
-  UAV: { icon: Plane, ids: ["aerothon-2026", "agridrone-audit", "catapult-launcher", "autonomous-drone"] },
-  Space: { icon: Orbit, ids: ["ice-path", "deepspace-anomaly"] },
-  Automation: { icon: Cpu, ids: ["smart-room-occupancy"] },
-};
-const categories = Object.entries(fields);
-const featured = ["aerothon-2026", "autonomous-mobile-robot", "ice-path", "agridrone-audit"];
-const projects = [
-  ...featured.map((id) => engineeringProjects.find((p) => p.id === id)!),
-  ...engineeringProjects.filter((p) => !featured.includes(p.id)),
-];
-
+const fields = { Robotics: Bot, UAV: Plane, Space: Orbit, Automation: Cpu };
 export function Work({ inspect }: { inspect: (project: EngineeringProject) => void }) {
   const [field, select] = useState("All");
   const [query, search] = useState("");
   const [expanded, expand] = useState(false);
-  const normalized = (s: string) =>
-    s
-      .toLowerCase()
-      .replace(/ros\s*2/g, "ros2")
-      .trim();
-  const filtered = projects.filter(
-    (p) =>
-      (field === "All" || fields[field as keyof typeof fields].ids.includes(p.id)) &&
-      normalized([p.title, p.description, ...p.stack].join(" ")).includes(normalized(query)),
+  const searchInput = useRef<HTMLInputElement>(null);
+  const term = query.trim();
+  const filtered = engineeringProjects.filter(
+    (p) => (field === "All" || p.category === field) && matchesSearch(p, term),
   );
-  const limit = field === "All" && !query && !expanded ? 4 : filtered.length;
+  const limit = field === "All" && !term && !expanded ? 4 : filtered.length;
   return (
     <section id="projects" className="band">
       <div className="wrap">
@@ -56,6 +30,7 @@ export function Work({ inspect }: { inspect: (project: EngineeringProject) => vo
           <label>
             <Search size={16} />
             <input
+              ref={searchInput}
               type="search"
               value={query}
               aria-label="Search projects and tools"
@@ -64,18 +39,19 @@ export function Work({ inspect }: { inspect: (project: EngineeringProject) => vo
             />
           </label>
         </div>
-        <div className="grid md:grid-cols-2 gap-5" aria-live="polite">
+        <div role="status" className="sr-only">
+          {filtered.length} matching projects
+        </div>
+        <div className="grid md:grid-cols-2 gap-5">
           {filtered.slice(0, limit).map((p) => {
-            const [name, { icon: Icon }] = categories.find(([, group]) => group.ids.includes(p.id)) ?? [
-              "Engineering",
-              { icon: Cpu },
-            ];
-            const repo = p.buttons.find((b) => b.link?.includes("github.com/") && b.label.includes("Repo"));
+            const name = p.category;
+            const Icon = fields[name];
             return (
               <article className="work" key={p.id}>
                 <div className="caption flex items-center gap-3">
                   <Icon size={22} />
                   {name}
+                  <span className="ml-auto text-muted-foreground">{p.date}</span>
                 </div>
                 <ProjectSketch id={p.id} field={name} />
                 <h3>{p.title}</h3>
@@ -88,13 +64,29 @@ export function Work({ inspect }: { inspect: (project: EngineeringProject) => vo
                     ))}
                 </div>
                 <div className="work-actions">
-                  <button aria-label={"View " + p.title} onClick={() => inspect(p)}>
+                  <a
+                    className="details-link"
+                    href={projectPath(p)}
+                    aria-label={"View details for " + p.title}
+                    onClick={(event) => {
+                      if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey ||
+                        event.button !== 0
+                      )
+                        return;
+                      event.preventDefault();
+                      inspect(p);
+                    }}
+                  >
                     View details <ArrowUpRight size={16} />
-                  </button>
-                  {repo && (
-                    <a aria-label={p.title + " repository"} href={repo.link}>
+                  </a>
+                  {p.repository && (
+                    <a aria-label={(p.repoLabel ?? "Repository") + " for " + p.title} href={p.repository}>
                       <Github size={16} />
-                      Repository
+                      {p.repoLabel ?? "Repository"}
                     </a>
                   )}
                 </div>
@@ -110,13 +102,14 @@ export function Work({ inspect }: { inspect: (project: EngineeringProject) => vo
               onClick={() => {
                 select("All");
                 search("");
+                searchInput.current?.focus();
               }}
             >
               Clear filters
             </button>
           </p>
         )}
-        {field === "All" && !query && (
+        {field === "All" && !term && (
           <button
             className="more"
             aria-expanded={expanded}
@@ -125,7 +118,7 @@ export function Work({ inspect }: { inspect: (project: EngineeringProject) => vo
               expand(!expanded);
             }}
           >
-            {expanded ? "Show featured projects" : "View all " + projects.length + " projects"}
+            {expanded ? "Show featured projects" : "View all " + engineeringProjects.length + " projects"}
           </button>
         )}
       </div>

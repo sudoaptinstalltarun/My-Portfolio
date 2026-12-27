@@ -1,10 +1,12 @@
-import { 
-  type Project, 
-  type Skill, 
-  type Experience, 
-  type Education, 
-  type ContactMessage, 
-  type InsertContactMessage 
+import { engineeringProjects, projectPath } from "../client/src/data/projects";
+import { skills, experience, education } from "../client/src/data/portfolio";
+import {
+  type Project,
+  type Skill,
+  type Experience,
+  type Education,
+  type ContactMessage,
+  type InsertContactMessage,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -26,66 +28,35 @@ export class MemStorage implements IStorage {
   }
 
   async getProjects(): Promise<Project[]> {
-    return [
-      {
-        id: 1,
-        title: "Articubot Line Navigator",
-        description: "ROS 2 mobile robot with autonomous line-following behaviour built on top of the Nav2 navigation stack.",
-        technologies: ["ROS2", "Nav2", "Python", "LiDAR", "Raspberry Pi", "SLAM"],
-        category: "Robotics",
-        link: "https://github.com/sudoaptinstalltarun/articulat_bot"
-      },
-      // ... adding a few more for the API to remain functional if checked
-      {
-        id: 2,
-        title: "Autonomous Mobile Robot",
-        description: "A custom-built differential drive robot designed for autonomous navigation and mapping.",
-        technologies: ["ROS2", "Python", "Raspberry Pi", "SLAM", "Path Planning", "LiDAR"],
-        category: "Robotics",
-        link: "https://github.com/sudoaptinstalltarun/articulat_bot"
-      }
-    ];
+    return engineeringProjects.map((project, index) => ({
+      id: index + 1,
+      title: project.title,
+      description: project.description,
+      technologies: project.stack,
+      category: project.category,
+      link: projectPath(project),
+      repository: project.repository,
+    }));
   }
 
   async getSkills(): Promise<Skill[]> {
-    return [
-      {
-        id: 1,
-        category: "Robotics & Autonomous Systems",
-        items: ["ROS2", "Nav2", "SLAM", "LiDAR Integration", "Autonomous Navigation", "Sensor Fusion", "Robot Kinematics"]
-      }
-    ];
+    return skills;
   }
 
   async getExperience(): Promise<Experience[]> {
-    return [
-      {
-        id: 1,
-        role: "Project Intern — Robotics Research",
-        company: "NIT Karnataka",
-        duration: "Feb 2025 – May 2025",
-        description: "Designed and analysed a portable catapult launch system for UAVs."
-      }
-    ];
+    return experience;
   }
 
   async getEducation(): Promise<Education[]> {
-    return [
-      {
-        id: 1,
-        degree: "B.E. Robotics and Automation Engineering",
-        institution: "Sahyadri College of Engineering and Management",
-        year: "2023 – Present"
-      }
-    ];
+    return education;
   }
 
   async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
     const id = this.currentId++;
-    const contactMessage: ContactMessage = { 
-      ...message, 
+    const contactMessage: ContactMessage = {
+      ...message,
       id,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
     this.contactMessages.set(id, contactMessage);
     return contactMessage;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const links = [
@@ -11,6 +11,7 @@ const links = [
 ];
 
 export function Navigation() {
+  const toggle = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
   useEffect(() => {
@@ -24,19 +25,21 @@ export function Navigation() {
         current = "contact";
       setActive(current);
     };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
+
     update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("scroll", update);
-      window.removeEventListener("keydown", escape);
     };
   }, []);
   return (
     <nav
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -52,6 +55,16 @@ export function Navigation() {
         >
           <span>tk</span>
         </a>
+        <button
+          ref={toggle}
+          className="lg:hidden p-2"
+          aria-controls="menu"
+          aria-expanded={open}
+          aria-label="Toggle navigation"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
         <div id="menu" className={open ? "links show" : "links"}>
           {links.map(([id, label]) => (
             <a
@@ -67,15 +80,6 @@ export function Navigation() {
         <a className="resume" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
           Résumé <ArrowUpRight size={16} />
         </a>
-        <button
-          className="lg:hidden p-2"
-          aria-controls="menu"
-          aria-expanded={open}
-          aria-label="Toggle navigation"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
     </nav>
   );

@@ -53,7 +53,8 @@ function draw(ctx: CanvasRenderingContext2D, p: Flight, target: number) {
   ctx.fillStyle = "#111412";
   ctx.fillRect(0, 0, width, 400);
   ctx.lineWidth = 1;
-  ctx.font = "13px monospace";
+  const compact = ctx.canvas.clientWidth < 470;
+  ctx.font = compact ? "21px monospace" : "14px monospace";
   ctx.strokeStyle = "#2a302b";
   for (let x = 0; x < width; x += 40) {
     ctx.beginPath();
@@ -77,7 +78,11 @@ function draw(ctx: CanvasRenderingContext2D, p: Flight, target: number) {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = "#9be6be";
-  ctx.fillText("TARGET " + target.toFixed(1) + " m", width - 121, yPos(target) - 9);
+  ctx.fillText(
+    "TARGET " + target.toFixed(1) + " m",
+    width - (compact ? 178 : 126),
+    Math.max(22, yPos(target) - 9),
+  );
   ctx.save();
   ctx.translate(width / 2, yPos(p.y));
   ctx.fillStyle = "#ff7d43";
@@ -169,7 +174,7 @@ export function PidSimulator() {
       previous = 0;
       if (entry.isIntersecting) frame = requestAnimationFrame(loop);
     });
-    observer.observe(canvas);
+    observer.observe(canvas.closest(".pid") ?? canvas);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -232,17 +237,20 @@ export function PidSimulator() {
         <p>
           Tap the flight area to set a target. Try a wind gust and compare how quickly each preset settles.
         </p>
-        <label>
-          Target altitude <output>{target.toFixed(1)} m</output>
+        <div>
+          <output htmlFor="pid-altitude">{target.toFixed(1)} m</output>
+          <label htmlFor="pid-altitude">Target altitude</label>
           <input
             type="range"
+            id="pid-altitude"
+            aria-valuetext={target.toFixed(1) + " metres"}
             min={1}
             max={29}
             step={0.5}
             value={target}
             onChange={(e) => setTarget(+e.target.value)}
           />
-        </label>
+        </div>
         <div className="grid grid-cols-3 gap-1">
           {Object.entries(presets).map(([name, params]) => (
             <button
@@ -259,17 +267,21 @@ export function PidSimulator() {
           ))}
         </div>
         {gains.map(({ name, symbol, max, step }, i) => (
-          <label key={symbol}>
-            {name} ({symbol}) <output>{values[i].toFixed(2)}</output>
+          <div key={symbol}>
+            <output htmlFor={symbol}>{values[i].toFixed(2)}</output>
+            <label htmlFor={symbol}>
+              {name} ({symbol})
+            </label>
             <input
               type="range"
+              id={symbol}
               min={0}
               max={max}
               step={step}
               value={values[i]}
               onChange={(e) => setValues(values.map((x, j) => (j === i ? +e.target.value : x)))}
             />
-          </label>
+          </div>
         ))}
         <div className="grid grid-cols-2 gap-2">
           <button

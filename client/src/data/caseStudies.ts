@@ -12,61 +12,67 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = [
   {
     id: "aerothon-2026",
-    title: "Autonomous UAS for Aerial Surveillance & Rapid Delivery",
-    subtitle: "AeroTHON 2026 Autonomy & Flight Dynamics Stack",
-    overview: "This case study details the mechanical and control loop design of a 1.8kg X-frame quadrotor UAS optimized for SAEINDIA's Design-Build-Fly contest. The engineering work focused on calculating physical constants from first principles and validating control responses under simulated wind shear.",
+    title: "AeroTHON · Flight dynamics in MATLAB",
+    subtitle: "Simulated quadrotor",
+    overview:
+      "I compared PID and LQR roll responses and tested the effect of wind on a 1.8 kg quadrotor model. The simulation includes a 100 g payload and a 4S battery.",
     equations: [
-      "Pitch and roll inertia  ·  Iₓₓ = Iᵧᵧ = Σ mᵢrᵢ² ≈ 0.01126 kg·m²",
-      "Yaw inertia  ·  Izz ≈ 0.02104 kg·m²",
-      "Nominal thrust / weight  ·  (4 × 1.32 kgf) / 1.8 kgf ≈ 2.93"
+      "Takeoff mass = 1.70 + 0.10 = 1.80 kg",
+      "Ixx = Iyy = 4 × 0.082 × 0.20² = 0.01312 kg·m²",
+      "Izz = 1.2 × Ixx = 0.015744 kg·m²",
+      "Nominal energy = 14.8 V × 3.3 Ah = 48.84 Wh",
     ],
     specsTable: [
-      { label: "Drone All-Up Weight", value: "1.8", unit: "kg" },
-      { label: "Propeller Dimension", value: "10x4.5", unit: "inch" },
-      { label: "Nominal Operating Thrust", value: "1.32", unit: "kgf/motor" },
-      { label: "Calculated Inertia Ixx", value: "0.01126", unit: "kg·m²" },
-      { label: "Calculated Inertia Izz", value: "0.02104", unit: "kg·m²" },
-      { label: "Reported thrust-to-weight ratio", value: "2.87 : 1" },
-      { label: "Battery Pack configuration", value: "4S LiPo (5200 mAh)" },
-      { label: "Maximum Flight Endurance", value: "18.5", unit: "minutes" }
+      { label: "Battery", value: "4S LiPo · 3300 mAh" },
+      { label: "Takeoff mass", value: "1.8 kg" },
+      { label: "Payload", value: "100 g" },
+      { label: "Propellers", value: "10 × 4.5 in" },
+      { label: "Design thrust / weight", value: "2.87 ∶ 1" },
+      { label: "Hover estimate in README", value: "≈ 11.7 min" },
     ],
     engineeringHighlights: [
-      "Derived moments of inertia from physical component layouts to calibrate the attitude controller gains, ensuring high stability in offboard flight nodes.",
-      "Conducted frequency-domain analysis of the PX4 PID rate loops, verifying Bode phase margins above 50° for roll, pitch, and altitude controls.",
-      "Developed a custom ROS2 package parsing coordinate targets from real-time OpenCV QR code visual feeds, directing PX4 trajectory setpoints via MAVROS.",
-      "Designed a safety throttle clamp threshold in MATLAB to prevent motor saturation during high wind disturbance rejection."
-    ]
+      "I used the arm length and motor mass in the project’s simplified inertia model to set up the roll and pitch response.",
+      "The PID trace overshoots the command. The LQR trace settles at a lower roll angle, so I check final tracking error alongside overshoot.",
+      "The wind test introduces a 0.5 s gust at three seconds and compares the resulting roll angles across several wind speeds.",
+    ],
   },
   {
     id: "deepspace-anomaly",
-    title: "Deep Space Telemetry Anomaly Detection Engine",
-    subtitle: "Spacecraft Autonomous Self-Healing Decision Support System",
-    overview: "Built as part of India Space Academy's space exploration initiative, this project models an onboard anomaly detection and automated recovery system. Due to the 2-to-24 minute round-trip light time communications delay during deep space missions, the onboard AI must independently classify and mitigate critical state anomalies.",
+    title: "Spacecraft telemetry · Anomaly detection",
+    subtitle: "Simulated sensor data",
+    overview:
+      "I compared four methods for finding unusual readings in simulated telemetry. The engine data follows the structure of C-MAPSS. The spacecraft and solar wind inputs also come from simulations.",
     equations: [
-      "Isolation Forest score  ·  s(x, n) = 2^(−E[h(x)] / c(n))",
-      "Remaining useful life  ·  RUL(t) = final cycle − cycle(t)",
-      "Reconstruction loss  ·  MAE = (1/d) Σ |xᵢ − x̂ᵢ|"
+      "False alarm rate = FP / (FP + TN)",
+      "Remaining life = final cycle − current cycle",
+      "MAE = mean absolute prediction error",
     ],
     specsTable: [
-      { label: "NASA Turbofan Cycles Dataset", value: "C-MAPSS FD001" },
-      { label: "Nominal Sensor Channels", value: "21 (Pressure, Temp, Vibration)" },
-      { label: "Decision Loop Frequency", value: "5", unit: "Hz" },
-      { label: "Best-performing model", value: "Isolation Forest" },
-      { label: "Remaining Useful Life MAE", value: "51.8", unit: "cycles" },
-      { label: "Telemetry sources", value: "NASA CMAPSS, Solar Wind, Thermal" },
-      { label: "Target Processor Board", value: "ARM Cortex-A72" }
+      { label: "Engine data", value: "Synthetic, C-MAPSS style" },
+      { label: "Telemetry", value: "Simulated" },
+      { label: "Highest AUC", value: "Isolation Forest" },
+      { label: "Remaining life MAE", value: "51.78 cycles" },
     ],
     performanceMetrics: [
-      { modelName: "Isolation Forest", aucRoc: 0.976, far: "2.4%", notes: "Recommended. Very low resource footprint, runs in <3ms." },
-      { modelName: "LSTM Autoencoder", aucRoc: 0.965, far: "3.1%", notes: "Excellent for sequential pattern errors, high memory overhead." },
-      { modelName: "One-Class SVM", aucRoc: 0.941, far: "4.8%", notes: "Stable, but training latency scales poorly with data size." },
-      { modelName: "Z-Score Baseline", aucRoc: 0.812, far: "12.0%", notes: "High false alarm rate due to transient sensor noise spikes." }
+      {
+        modelName: "Isolation Forest",
+        aucRoc: 0.976,
+        far: "2.4%",
+        notes: "Lowest false alarm rate in this run.",
+      },
+      { modelName: "PCA reconstruction", aucRoc: 0.703, far: "3.0%", notes: "Proxy for an autoencoder." },
+      { modelName: "One-Class SVM", aucRoc: 0.766, far: "5.9%", notes: "More false alarms than PCA." },
+      {
+        modelName: "Z-score baseline",
+        aucRoc: 0.975,
+        far: "8.0%",
+        notes: "Similar AUC to Isolation Forest, with more false alarms.",
+      },
     ],
     engineeringHighlights: [
-      "Fused turbofan sensor arrays with simulated solar wind speed fluctuations to model harsh space weather impacts on power subsystem longevity.",
-      "Optimized Isolation Forest parameters to run onboard resource-constrained controllers, minimizing footprint and keeping CPU loads below 8%.",
-      "Designed a 5-level Hierarchical Recovery Engine triggering hardware-restart loops when sensor anomalies violate safety envelopes.",
-      "Implemented sliding-window temporal normalization to avoid false alarms during normal transient thermal transitions."
-    ]
-  }
+      "I compared the models using AUC and false alarm rate. A false alarm can trigger an unnecessary recovery action.",
+      "The pipeline uses PCA reconstruction error for the row labelled autoencoder in the README. A recurrent LSTM model remains future work.",
+      "I used a dashboard to show how sensor anomalies would change the system’s recovery decisions.",
+    ],
+  },
 ];
